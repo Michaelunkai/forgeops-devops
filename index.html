@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>ForgeOps — מרכז שליטה DevOps | מיכאל פדורובסקי</title>
+<meta name="description" content="CI/CD, ענן, Docker, אוטומציה וניטור לעסקים וצוותי פיתוח. הדגמה חיה של מרכז שליטה DevOps.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#071114;--bg2:#0b1a1e;--panel:#0e2126;--panel2:#122b31;--line:#21444b;--ink:#f2f7f5;--mut:#a8bfc2;--teal:#2ee6c8;--amber:#ffb454;--red:#ff6b6b;--green:#4ade80}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Assistant,system-ui,sans-serif;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+a{color:inherit}button{font:inherit;cursor:pointer;min-height:44px}
+.wrap{max-width:1180px;margin:auto;padding:0 20px}
+h1,h2,h3{font-family:"Frank Ruhl Libre",serif;line-height:1.08;margin:0}
+h1{font-size:clamp(2.6rem,7vw,5.4rem);font-weight:900;letter-spacing:-.02em}
+h2{font-size:clamp(2rem,4.5vw,3.4rem);font-weight:900}
+h3{font-size:1.35rem}
+.mono{font-family:"IBM Plex Mono",monospace;direction:ltr;text-align:left}
+.eyebrow{color:var(--teal);font-weight:800;letter-spacing:.12em;font-size:.82rem}
+.lead{color:var(--mut);font-size:1.2rem;max-width:42rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:800;border:1px solid var(--line)}
+.btn.primary{background:var(--teal);color:#04201b;border-color:var(--teal)}
+.btn.amber{background:var(--amber);color:#2a1700;border-color:var(--amber)}
+.btn.ghost{background:transparent;color:var(--ink)}
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:
+ radial-gradient(700px 380px at 85% -5%,rgba(46,230,200,.18),transparent 60%),
+ radial-gradient(600px 360px at 0% 110%,rgba(255,180,84,.12),transparent 60%),var(--bg)}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:linear-gradient(#000 55%,transparent)}
+.hero .wrap{position:relative;padding-top:56px;padding-bottom:64px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:56px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800}
+.brand b{font-size:1.25rem;letter-spacing:.02em}.brand small{display:block;color:var(--mut);font-weight:600}
+.mark{width:46px;height:46px;border:1px solid var(--teal);border-radius:12px;display:grid;place-items:center;color:var(--teal)}
+.nav{display:flex;gap:6px;flex-wrap:wrap}.nav a{text-decoration:none;color:var(--mut);font-weight:700;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+h1 em{font-style:normal;color:var(--teal)}h1 .amb{color:var(--amber)}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.proof{display:flex;gap:28px;flex-wrap:wrap;margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
+.proof b{font-family:"Frank Ruhl Libre",serif;font-size:1.9rem;display:block;line-height:1}
+.proof span{color:var(--mut);font-size:.92rem}
+.terminal{background:#051012;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.term-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--mut);font-size:.85rem}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#2a4a51;display:block}.dots i:first-child{background:var(--amber)}
+.term-body{padding:18px;font-family:"IBM Plex Mono",monospace;direction:ltr;text-align:left;font-size:.86rem;line-height:1.9;white-space:pre-wrap;word-break:break-word}
+.t{color:var(--teal)}.a{color:var(--amber)}.m{color:#7d9aa0}.g{color:var(--green)}
+section{padding:76px 0}
+.sec-head{max-width:760px;margin-bottom:34px}.sec-head p{color:var(--mut);font-size:1.1rem}
+/* demo */
+.demo-sec{background:var(--bg2);border-block:1px solid var(--line)}
+.console{border:1px solid var(--line);border-radius:24px;background:linear-gradient(180deg,var(--panel2),var(--panel));overflow:hidden}
+.console-top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;padding:18px 20px;border-bottom:1px solid var(--line)}
+.live{display:inline-flex;gap:8px;align-items:center;font-weight:800}.pulse{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 6px rgba(74,222,128,.15)}
+.badge{border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:800}
+.controls{display:flex;gap:8px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.18)}
+.controls button{border-radius:999px;border:1px solid var(--line);background:#0a1c20;color:var(--ink);padding:10px 18px;font-weight:800}
+.controls button.main{background:var(--teal);color:#04201b;border-color:var(--teal)}
+.controls button.danger{border-color:#6b3535;color:#ffb4b4}
+.controls button:disabled{opacity:.45;cursor:not-allowed}
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:20px}
+.stage{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(0,0,0,.16);position:relative;transition:.3s}
+.stage small{color:var(--mut);display:block}.stage b{font-size:1.05rem}
+.stage .st{margin-top:10px;font-size:.85rem;font-weight:800;color:var(--mut)}
+.stage .bar{height:6px;background:#17333a;border-radius:99px;margin-top:12px;overflow:hidden}.stage .bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .25s}
+.stage.running{border-color:var(--teal)}.stage.running .st{color:var(--teal)}
+.stage.done{border-color:#256b4a}.stage.done .st{color:var(--green)}.stage.done .bar i{background:var(--green);width:100%!important}
+.stage.failed{border-color:var(--red)}.stage.failed .st{color:var(--red)}.stage.failed .bar i{background:var(--red)}
+.num{font-family:"IBM Plex Mono",monospace;color:var(--amber);font-size:.8rem}
+.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:0;border-top:1px solid var(--line)}
+.panel{padding:20px}.panel+.panel{border-inline-start:1px solid var(--line)}
+.panel h3{margin-bottom:14px}
+.envs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.env{border:1px solid var(--line);border-radius:16px;padding:16px}
+.env .name{font-family:"IBM Plex Mono",monospace;direction:ltr;text-align:right;font-weight:600}
+.health{font-family:"Frank Ruhl Libre",serif;font-size:2.2rem;line-height:1;margin:10px 0 4px}
+.env p{margin:2px 0;color:var(--mut);font-size:.9rem}.env.bad{border-color:var(--red)}.env.bad .health{color:var(--red)}
+.log{background:#041012;border:1px solid var(--line);border-radius:14px;padding:14px;height:230px;overflow:auto;font-family:"IBM Plex Mono",monospace;direction:ltr;text-align:left;font-size:.78rem;line-height:1.8}
+.log div{white-space:pre-wrap;word-break:break-word}
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.feed li{display:flex;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.feed time{color:var(--amber);font-family:"IBM Plex Mono",monospace;font-size:.8rem;direction:ltr;white-space:nowrap;padding-top:3px}
+.feed span{color:var(--mut);display:block;font-size:.9rem}
+.infra{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:20px;border-top:1px solid var(--line)}
+.infra div{border:1px solid var(--line);border-radius:14px;padding:14px}.infra b{display:block}.infra span{color:var(--mut);font-size:.9rem}
+.statusline{padding:14px 20px;border-top:1px solid var(--line);font-weight:800;color:var(--teal)}
+/* services */
+.services{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.svc{background:var(--bg);padding:24px;min-height:190px}.svc p{color:var(--mut);margin:8px 0 0}.svc svg{color:var(--teal);margin-bottom:14px}
+.svc:nth-child(even) svg{color:var(--amber)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cmp{border:1px solid var(--line);border-radius:20px;padding:26px}.cmp.good{border-color:var(--teal);background:var(--panel)}
+.cmp ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px}.cmp li{padding-inline-start:28px;position:relative;color:var(--mut)}
+.cmp li:before{content:"×";position:absolute;inset-inline-start:0;color:var(--red);font-weight:900}
+.cmp.good li{color:var(--ink)}.cmp.good li:before{content:"✓";color:var(--teal)}
+.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+.price{border:1px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column}
+.price.featured{background:var(--teal);color:#04201b;border-color:var(--teal)}
+.price .amount{font-family:"Frank Ruhl Libre",serif;font-size:2.4rem;font-weight:900;line-height:1.1;margin:14px 0}
+.price ul{padding-inline-start:20px;color:var(--mut);flex:1}.price.featured ul{color:#0a3d35}
+.price .btn{width:100%}.featured .btn{background:#04201b;color:#fff;border-color:#04201b}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.step{border-top:2px solid var(--teal);padding-top:16px}.step b{font-family:"Frank Ruhl Libre",serif;font-size:2rem;color:var(--amber)}
+.step p{color:var(--mut)}
+details{border-bottom:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;font-weight:800;font-size:1.1rem;padding:14px 0;min-height:44px}
+details p{color:var(--mut);margin-top:0;max-width:760px}
+.final{background:radial-gradient(600px 300px at 50% 0%,rgba(46,230,200,.16),transparent),var(--bg2);border-top:1px solid var(--line);text-align:center}
+.final .lead{margin-inline:auto}.final .ctas{justify-content:center}
+footer{border-top:1px solid var(--line);padding:32px 0 110px;color:var(--mut)}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.foot a{min-height:44px;display:inline-flex;align-items:center;padding:6px 0}
+.wa-float{position:fixed;inset-inline-end:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:20;background:#22c55e;color:#04170b;font-weight:900;text-decoration:none;border-radius:999px;padding:14px 20px;min-height:52px;display:inline-flex;align-items:center;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+@media(max-width:900px){.hero-grid,.grid2{grid-template-columns:1fr}.panel+.panel{border-inline-start:0;border-top:1px solid var(--line)}.pipeline{grid-template-columns:1fr 1fr}.services,.infra,.steps{grid-template-columns:1fr 1fr}.pricing,.compare{grid-template-columns:1fr}}
+@media(max-width:560px){section{padding:54px 0}.pipeline,.envs,.services,.infra,.steps{grid-template-columns:1fr}.topbar{margin-bottom:36px}.nav{display:none}.ctas .btn{flex:1}.proof{gap:18px}.term-body{font-size:.76rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<div class="topbar">
+<div class="brand"><span class="mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V9l8-5 8 5v11"/><path d="M8 20v-6h8v6M12 4v4"/></svg></span><span><b>ForgeOps</b><small>מיכאל פדורובסקי · DevOps ואוטומציה</small></span></div>
+<nav class="nav"><a href="#demo">הדגמה חיה</a><a href="#services">שירותים</a><a href="#pricing">מחירים</a><a href="#faq">שאלות</a></nav>
+</div>
+<div class="hero-grid">
+<div>
+<p class="eyebrow">DEVOPS בלי דרמה · בלי לילות לבנים</p>
+<h1>מהקוד לפרודקשן.<br><em>אוטומטי.</em> <span class="amb">בטוח.</span><br>בכל פעם.</h1>
+<p class="lead">אני בונה לעסקים ולצוותי פיתוח את התשתית שמאחורי המוצר: pipelines שפורסים לבד, שרתים שמנוטרים מסביב לשעון, גיבויים שנבדקים באמת — ו־rollback אחד כשמשהו משתבש.</p>
+<div class="ctas"><a class="btn primary" href="#demo">צפה בהדגמה חיה ↓</a><a class="btn amber" href="https://wa.me/972547632418">שיחת ייעוץ חינם בוואטסאפ</a></div>
+<div class="proof">
+<div><b>CI/CD</b><span>מה־commit ועד הלקוח</span></div>
+<div><b>24/7</b><span>ניטור והתראות</span></div>
+<div><b>1 לחיצה</b><span>פריסה או חזרה אחורה</span></div>
+</div>
+</div>
+<div class="terminal" aria-label="דוגמת פקודות DevOps">
+<div class="term-head"><span class="dots"><i></i><i></i><i></i></span><span class="mono">forgeops — production</span></div>
+<div class="term-body"><span class="m">$</span> git push origin main
+<span class="t">✓</span> build        <span class="m">42s</span>
+<span class="t">✓</span> tests        <span class="m">318 passed</span>
+<span class="t">✓</span> security     <span class="m">0 critical</span>
+<span class="t">✓</span> deploy       <span class="m">zero downtime</span>
+<span class="a">→</span> health check <span class="g">200 OK · 84ms</span>
+
+<span class="m"># you shipped. the system did the rest.</span></div>
+</div>
+</div>
+</div></header>
+
+<main>
+<section class="demo-sec" id="demo"><div class="wrap">
+<div class="sec-head"><p class="eyebrow">נסו בעצמכם</p><h2>מרכז השליטה, בידיים שלכם</h2><p>לחצו “פרוס גרסה חדשה”, הזריקו תקלה, וראו איך המערכת עוצרת, מתריעה וחוזרת לגרסה יציבה — לפני שהלקוחות מרגישים.</p></div>
+
+<div class="console">
+<div class="console-top"><span class="live"><span class="pulse"></span> ForgeOps Console · <span id="version" class="mono">v2.4.1</span></span><span class="badge">הדגמה להמחשה — סימולציה, לא לקוח אמיתי</span></div>
+<div class="controls">
+<button class="main" id="deployBtn">▶ פרוס גרסה חדשה</button>
+<button class="danger" id="failBtn">הזריקו תקלה</button>
+<button id="rollbackBtn">↩ Rollback לגרסה יציבה</button>
+<button id="pauseBtn" aria-pressed="false">השהה</button>
+<button id="speedBtn">מהירות ×1</button>
+</div>
+<div class="pipeline" id="pipeline" aria-label="שלבי CI CD"></div>
+<div class="grid2">
+<div class="panel"><h3>סביבות</h3><div class="envs" id="envs"></div>
+<h3 style="margin-top:22px">לוג חי</h3><div class="log" id="log" aria-live="polite"></div></div>
+<div class="panel"><h3>יומן פריסות ואירועים</h3><ul class="feed" id="feed"></ul></div>
+</div>
+<div class="infra">
+<div><b>Infrastructure as Code</b><span>כל שרת מוגדר בקוד, משוחזר בדקות</span></div>
+<div><b>Containers</b><span>Docker זהה בפיתוח ובפרודקשן</span></div>
+<div><b>Monitoring</b><span>מדדים, לוגים והתראות לפני קריסה</span></div>
+<div><b>Backups</b><span>גיבוי אוטומטי + בדיקת שחזור</span></div>
+</div>
+<div class="statusline" id="status" role="status">המערכת יציבה. מוכנה לפריסה הבאה.</div>
+</div>
+</div></section>
+
+<section id="services"><div class="wrap">
+<div class="sec-head"><p class="eyebrow">מה אני בונה ומתחזק</p><h2>כל מה שמחזיק מוצר באוויר</h2></div>
+<div class="services" id="svcGrid"></div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+<div class="sec-head"><h2>ידני, או ForgeOps?</h2></div>
+<div class="compare">
+<div class="cmp"><h3>הדרך הידנית</h3><ul><li>“אצלי זה עובד” — בפרודקשן לא</li><li>פריסה בלילה, בידיים רועדות</li><li>מגלים קריסה מהלקוח הראשון</li><li>גיבוי שאף אחד לא ניסה לשחזר</li><li>ידע שנמצא רק בראש של אדם אחד</li></ul></div>
+<div class="cmp good"><h3>עם ForgeOps</h3><ul><li>אותה סביבה בכל מקום, בקוד</li><li>פריסה אוטומטית אחרי בדיקות</li><li>התראה אליי לפני שהלקוח שם לב</li><li>שחזור שנבדק, לא רק מובטח</li><li>תיעוד מלא — התשתית שייכת לכם</li></ul></div>
+</div>
+</div></section>
+
+<section id="pricing" class="demo-sec"><div class="wrap">
+<div class="sec-head"><p class="eyebrow">מחירים ברורים</p><h2>מתחילים בביקורת חינם</h2><p>המחיר הסופי נקבע אחרי היכרות עם התשתית — בלי הפתעות באמצע.</p></div>
+<div class="pricing">
+<article class="price"><h3>ביקורת תשתית</h3><div class="amount">חינם</div><ul><li>מיפוי שרתים, פריסות וגיבויים</li><li>סיכונים לפי סדר דחיפות</li><li>תוכנית פעולה כתובה</li></ul><a class="btn ghost" href="https://wa.me/972547632418">לקבוע ביקורת</a></article>
+<article class="price featured"><h3>הקמת DevOps</h3><div class="amount">מ־₪3,500</div><ul><li>Pipeline מלא: build, test, deploy</li><li>Docker וסביבות dev / staging / prod</li><li>ניטור, התראות וגיבויים</li><li>תיעוד והדרכה לצוות</li></ul><a class="btn" href="https://wa.me/972547632418">להתחיל פרויקט</a></article>
+<article class="price"><h3>ליווי חודשי</h3><div class="amount">₪1,500–4,500</div><ul><li>תחזוקה, עדכונים ואופטימיזציה</li><li>תגובה לתקלות ושיפורים שוטפים</li><li>בקרת עלויות ענן</li><li>דוח חודשי ברור</li></ul><a class="btn ghost" href="https://wa.me/972547632418">לשיחה בוואטסאפ</a></article>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<div class="sec-head"><h2>איך עובדים יחד</h2></div>
+<div class="steps">
+<div class="step"><b>01</b><h3>ביקורת</h3><p>מבינים מה קיים, מה כואב ומה מסוכן — בחינם.</p></div>
+<div class="step"><b>02</b><h3>תוכנית</h3><p>הצעה כתובה עם שלבים, מחיר ולוח זמנים.</p></div>
+<div class="step"><b>03</b><h3>בנייה</h3><p>מקים, בודק ומתעד — בלי לעצור את העבודה שלכם.</p></div>
+<div class="step"><b>04</b><h3>שקט</h3><p>המערכת מנוטרת, אתם מפתחים ומוכרים.</p></div>
+</div>
+</div></section>
+
+<section id="faq" style="padding-top:0"><div class="wrap">
+<div class="sec-head"><h2>שאלות נפוצות</h2></div>
+<details><summary>אנחנו צוות קטן. זה לא מוגזם?</summary><p>בדיוק לצוות קטן זה משתלם: אוטומציה אחת טובה מחזירה שעות בכל שבוע ומונעת את הקריסה היקרה באמת. מתחילים קטן ומרחיבים לפי צורך.</p></details>
+<details><summary>אתה עובד עם מה שכבר יש לנו?</summary><p>כן. שרת Windows או Linux, ענן או מקומי, GitHub או אחר — משפרים את הקיים לפני שמחליפים משהו.</p></details>
+<details><summary>מי הבעלים של התשתית והסיסמאות?</summary><p>אתם, תמיד. הכול בחשבונות שלכם, מתועד, ובלי תלות בי כדי להמשיך לעבוד.</p></details>
+<details><summary>כמה זמן לוקחת הקמה?</summary><p>תלוי במורכבות; אחרי הביקורת החינמית תקבלו לוח זמנים כתוב לפני שמתחילים.</p></details>
+</div></section>
+
+<section class="final"><div class="wrap">
+<h2>הפריסה הבאה שלכם<br>יכולה להיות משעממת.</h2>
+<p class="lead">וזה בדיוק העניין. שלחו הודעה, ספרו מה אתם בונים, וקבלו ביקורת תשתית חינם.</p>
+<div class="ctas"><a class="btn primary" href="https://wa.me/972547632418">וואטסאפ · 054-763-2418</a><a class="btn ghost" href="#demo">חזרה להדגמה</a></div>
+</div></section>
+</main>
+<footer><div class="wrap foot">
+<div><b>ForgeOps</b> · מיכאל פדורובסקי<br>System Administrator / DevOps &amp; Automation<br><span>ההדגמה בעמוד היא סימולציה להמחשה בלבד.</span></div>
+<div><a href="https://muse.ai/s/michael-fedorovsky-it-services-xaxh83a5xq3xaxhs/XLgbxwc9JKVgCbw125n8IpfXABGg7qLVxBjzwE5H1yw">אתר השירותים הראשי</a><br><a href="https://muse.ai/s/magen-cyber-readiness-kr83dxtxmxqxpxbxi/Q67N3DqwNu1KdORQwf-Pbb_M9C_csdEGSI7v0ZFM_V4">מגן — מרכז שליטה IT וסייבר</a><br><a href="https://wa.me/972547632418">054-763-2418 בוואטסאפ</a></div>
+</div></footer>
+<a class="wa-float" href="https://wa.me/972547632418">ייעוץ חינם בוואטסאפ</a>
+
+<script>
+var stages=[
+ {id:'commit',he:'קוד',en:'COMMIT',logs:['git push origin main','commit a41f9c2 · 7 files changed']},
+ {id:'build',he:'בנייה',en:'BUILD',logs:['docker build -t app:next .','image 184MB · layers cached 9/11']},
+ {id:'test',he:'בדיקות',en:'TEST',logs:['unit 241 passed · integration 77 passed','coverage 86% · 0 flaky']},
+ {id:'scan',he:'סריקת אבטחה',en:'SCAN',logs:['dependencies scanned · secrets checked','0 critical · 0 high']},
+ {id:'deploy',he:'פריסה',en:'DEPLOY',logs:['rolling deploy · zero downtime','health check 200 OK']}
+];
+var envs=[
+ {name:'dev',he:'פיתוח',health:98,lat:42,up:'99.1%'},
+ {name:'staging',he:'בדיקות',health:99,lat:61,up:'99.7%'},
+ {name:'production',he:'פרודקשן',health:100,lat:84,up:'99.95%'}
+];
+var services=[
+ ['CI/CD Pipelines','מה־push ועד הלקוח: בנייה, בדיקות, סריקה ופריסה בלי מגע יד.'],
+ ['ענן ושרתים','הקמה, הקשחה ותחזוקה של שרתי Windows ו־Linux, בענן או אצלכם.'],
+ ['Docker וקונטיינרים','אותה סביבה בדיוק בפיתוח, בבדיקות ובפרודקשן.'],
+ ['Infrastructure as Code','התשתית כולה בקוד גרסאות — משוחזרת, מבוקרת ומתועדת.'],
+ ['ניטור והתראות','מדדים ולוגים במקום אחד, התראה לפני שהתקלה מגיעה ללקוח.'],
+ ['גיבוי והתאוששות','גיבויים אוטומטיים, בדיקות שחזור ותוכנית אסון אמיתית.'],
+ ['אוטומציה','PowerShell ו־Python למשימות החוזרות שאוכלות את היום.'],
+ ['אופטימיזציית עלויות','מוצאים שרתים רדומים ומשאבים מנופחים — וחותכים את החשבון.']
+];
+var icon='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="5" r="2.4"/><circle cx="19" cy="19" r="2.4"/><path d="M7.2 10.8 16.8 6.2M7.2 13.2l9.6 4.6"/></svg>';
+document.getElementById('svcGrid').innerHTML=services.map(function(s){return '<article class="svc">'+icon+'<h3>'+s[0]+'</h3><p>'+s[1]+'</p></article>'}).join('');
+
+var pipeEl=document.getElementById('pipeline'),logEl=document.getElementById('log'),feedEl=document.getElementById('feed'),statusEl=document.getElementById('status');
+var patch=1,busy=false,paused=false,speed=1,failNext=false,incident=false;
+function renderStages(states){
+ pipeEl.innerHTML=stages.map(function(s,i){var st=states[i]||'';var label=st==='running'?'רץ עכשיו…':st==='done'?'✓ הושלם':st==='failed'?'✕ נעצר כאן':'ממתין';
+ return '<div class="stage '+st+'" id="stage-'+i+'"><span class="num">0'+(i+1)+' / '+s.en+'</span><b style="display:block">'+s.he+'</b><div class="st">'+label+'</div><div class="bar"><i></i></div></div>'}).join('');
+}
+function renderEnvs(){
+ document.getElementById('envs').innerHTML=envs.map(function(e){return '<div class="env'+(e.health<80?' bad':'')+'"><span class="name">'+e.name+'</span><div class="health">'+e.health+'</div><p>'+e.he+' · ציון בריאות</p><p>זמינות '+e.up+' · '+e.lat+'ms</p></div>'}).join('');
+}
+function now(){return new Date().toLocaleTimeString('he-IL',{hour12:false})}
+function log(msg,color){var d=document.createElement('div');if(color)d.style.color=color;d.textContent='['+now()+'] '+msg;logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight}
+function feed(title,sub){var li=document.createElement('li');li.innerHTML='<time>'+now()+'</time><div><b></b><span></span></div>';li.querySelector('b').textContent=title;li.querySelector('span').textContent=sub;feedEl.prepend(li);while(feedEl.children.length>6)feedEl.lastChild.remove()}
+function wait(ms){return new Promise(function(r){(function tick(left){if(left<=0)return r();setTimeout(function(){tick(paused?left:left-100)},100/speed)})(ms)})}
+function setStatus(t,c){statusEl.textContent=t;statusEl.style.color=c||''}
+
+async function deploy(){
+ if(busy)return;busy=true;document.getElementById('deployBtn').disabled=true;
+ var states=['','','','',''];renderStages(states);
+ var target='v2.4.'+(patch+1);setStatus('פורס את '+target+' — כל שלב חייב לעבור לפני הבא.');
+ log('pipeline started → '+target,'#2ee6c8');
+ for(var i=0;i<stages.length;i++){
+   states[i]='running';renderStages(states);
+   var bar=pipeEl.children[i].querySelector('.bar i');
+   for(var p=0;p<=100;p+=25){bar.style.width=p+'%';await wait(220)}
+   stages[i].logs.forEach(function(l){log(stages[i].en.toLowerCase()+' · '+l)});
+   if(failNext&&i===2){
+     states[i]='failed';renderStages(states);failNext=false;
+     log('TEST FAILED · checkout.spec — deploy blocked','#ff6b6b');
+     feed('הפריסה נחסמה בזמן','בדיקה נכשלה ב־staging. הפרודקשן לא נגע.');
+     setStatus('הבדיקות עצרו גרסה שבורה לפני הפרודקשן. ככה זה אמור לעבוד.','#ffb454');
+     busy=false;document.getElementById('deployBtn').disabled=false;return;
+   }
+   states[i]='done';renderStages(states);
+ }
+ patch++;document.getElementById('version').textContent='v2.4.'+patch;
+ envs[2].health=100;envs[2].lat=78+Math.round(Math.random()*14);incident=false;renderEnvs();
+ log('deployed v2.4.'+patch+' · 200 OK · zero downtime','#4ade80');
+ feed('v2.4.'+patch+' באוויר','פריסה מלאה בלי השבתה, בדיקת בריאות עברה.');
+ setStatus('v2.4.'+patch+' באוויר. אף לקוח לא שם לב — וזו המחמאה.');
+ busy=false;document.getElementById('deployBtn').disabled=false;
+}
+document.getElementById('deployBtn').onclick=deploy;
+document.getElementById('failBtn').onclick=async function(){
+ if(busy){failNext=true;log('fault injected into running pipeline','#ffb454');setStatus('תקלה הוזרקה ל־pipeline הרץ — צפו בשלב הבדיקות.','#ffb454');return}
+ incident=true;envs[2].health=62;envs[2].lat=940;renderEnvs();
+ log('ALERT · production latency 940ms · error rate rising','#ff6b6b');
+ feed('התראת פרודקשן','זמן תגובה חריג זוהה אוטומטית. מומלץ rollback.');
+ setStatus('תקלה בפרודקשן זוהתה. לחצו Rollback — או תנו למערכת לעשות זאת.','#ff6b6b');
+ await wait(2600);
+ if(incident)rollback(true);
+};
+async function rollback(auto){
+ if(busy)return;busy=true;incident=false;
+ log((auto?'auto-rollback':'rollback')+' → last stable release','#ffb454');
+ setStatus(auto?'המערכת חוזרת לבד לגרסה היציבה…':'חוזר לגרסה היציבה…','#ffb454');
+ await wait(1200);
+ envs[2].health=100;envs[2].lat=82;renderEnvs();renderStages(['done','done','done','done','done']);
+ log('stable release restored · health 100 · 82ms','#4ade80');
+ feed(auto?'Rollback אוטומטי הושלם':'Rollback הושלם','הפרודקשן חזר לגרסה היציבה, הנתונים שלמים.');
+ setStatus('חזרנו ליציבות. התקלה מתועדת, הלקוחות ממשיכים לעבוד.');
+ busy=false;
+}
+document.getElementById('rollbackBtn').onclick=function(){rollback(false)};
+document.getElementById('pauseBtn').onclick=function(){paused=!paused;this.textContent=paused?'המשך':'השהה';this.setAttribute('aria-pressed',paused)};
+document.getElementById('speedBtn').onclick=function(){speed=speed===1?2:speed===2?4:1;this.textContent='מהירות ×'+speed};
+
+renderStages(['done','done','done','done','done']);renderEnvs();
+log('forgeops console ready · 3 environments healthy','#2ee6c8');
+log('last deploy v2.4.1 · 200 OK · 84ms');
+log('backup verified · restore test passed');
+feed('גיבוי לילי אומת','שחזור ניסיוני עבר בהצלחה.');
+feed('v2.4.1 באוויר','הפריסה האחרונה: בלי השבתה.');
+feed('ניטור פעיל','שרתים, מסדי נתונים וזמני תגובה.');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ setInterval(function(){if(paused||incident)return;envs.forEach(function(e,i){e.lat=Math.max(35,e.lat+Math.round(Math.random()*10-5))});renderEnvs()},4000);
+}
+</script>
+</body>
+</html>
