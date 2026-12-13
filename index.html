@@ -8,228 +8,597 @@
 <title>ForgeOps — מרכז שליטה DevOps | מיכאל פדורובסקי</title>
 <meta name="description" content="CI/CD, ענן, Docker, אוטומציה וניטור לעסקים וצוותי פיתוח. הדגמה חיה של מרכז שליטה DevOps.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#071114;--bg2:#0b1a1e;--panel:#0e2126;--panel2:#122b31;--line:#21444b;--ink:#f2f7f5;--mut:#a8bfc2;--teal:#2ee6c8;--amber:#ffb454;--red:#ff6b6b;--green:#4ade80}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Assistant,system-ui,sans-serif;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-a{color:inherit}button{font:inherit;cursor:pointer;min-height:44px}
-.wrap{max-width:1180px;margin:auto;padding:0 20px}
-h1,h2,h3{font-family:"Frank Ruhl Libre",serif;line-height:1.08;margin:0}
-h1{font-size:clamp(2.6rem,7vw,5.4rem);font-weight:900;letter-spacing:-.02em}
-h2{font-size:clamp(2rem,4.5vw,3.4rem);font-weight:900}
-h3{font-size:1.35rem}
-.mono{font-family:"IBM Plex Mono",monospace;direction:ltr;text-align:left}
-.eyebrow{color:var(--teal);font-weight:800;letter-spacing:.12em;font-size:.82rem}
-.lead{color:var(--mut);font-size:1.2rem;max-width:42rem}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:800;border:1px solid var(--line)}
-.btn.primary{background:var(--teal);color:#04201b;border-color:var(--teal)}
+:root{
+  --bg:#061013;--bg2:#08171b;--panel:#0b1d22;--panel2:#0e242b;--well:#04100f;
+  --line:#1d3941;--line2:#2b4c55;--ink:#f3f7f5;--mut:#b2c5c8;--faint:#8ba3a9;
+  --teal:#35e6c6;--teal-ink:#03211b;--amber:#ffb65c;--red:#ff7d74;--green:#57df8d;
+  --r:18px;--head:72px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Assistant,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--teal);color:var(--teal-ink)}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1200px;margin-inline:auto;padding-inline:24px}
+h1,h2,h3{font-family:"Frank Ruhl Libre",serif;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.9rem,6.6vw,5.6rem);font-weight:900;line-height:1.02;letter-spacing:-.015em}
+h2{font-size:clamp(2.15rem,4.4vw,3.5rem);font-weight:900;line-height:1.08;letter-spacing:-.01em}
+h3{font-size:1.32rem;font-weight:700;line-height:1.25}
+p{text-wrap:pretty}
+.mono{font-family:"IBM Plex Mono",monospace;direction:ltr;unicode-bidi:isolate}
+.skip{position:absolute;inset-block-start:-64px;inset-inline-start:16px;z-index:60;background:var(--teal);color:var(--teal-ink);font-weight:800;padding:12px 18px;border-radius:10px;text-decoration:none;transition:inset-block-start .2s var(--ease)}
+.skip:focus{inset-block-start:12px}
+section[id]{scroll-margin-top:calc(var(--head) + 18px)}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:13px 26px;border-radius:999px;text-decoration:none;font-weight:800;font-size:1rem;line-height:1.2;border:1px solid var(--line2);transition:transform .18s var(--ease),background .18s,border-color .18s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn .arr{transition:transform .18s var(--ease)}
+.btn:hover .arr{transform:translateY(2px)}
+.btn.primary{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+.btn.primary:hover{background:#55efD4}
 .btn.amber{background:var(--amber);color:#2a1700;border-color:var(--amber)}
 .btn.ghost{background:transparent;color:var(--ink)}
-/* hero */
-.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:
- radial-gradient(700px 380px at 85% -5%,rgba(46,230,200,.18),transparent 60%),
- radial-gradient(600px 360px at 0% 110%,rgba(255,180,84,.12),transparent 60%),var(--bg)}
-.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:linear-gradient(#000 55%,transparent)}
-.hero .wrap{position:relative;padding-top:56px;padding-bottom:64px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:56px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800}
-.brand b{font-size:1.25rem;letter-spacing:.02em}.brand small{display:block;color:var(--mut);font-weight:600}
-.mark{width:46px;height:46px;border:1px solid var(--teal);border-radius:12px;display:grid;place-items:center;color:var(--teal)}
-.nav{display:flex;gap:6px;flex-wrap:wrap}.nav a{text-decoration:none;color:var(--mut);font-weight:700;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center}
-.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
-h1 em{font-style:normal;color:var(--teal)}h1 .amb{color:var(--amber)}
-.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.proof{display:flex;gap:28px;flex-wrap:wrap;margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
-.proof b{font-family:"Frank Ruhl Libre",serif;font-size:1.9rem;display:block;line-height:1}
-.proof span{color:var(--mut);font-size:.92rem}
-.terminal{background:#051012;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
-.term-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--mut);font-size:.85rem}
-.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#2a4a51;display:block}.dots i:first-child{background:var(--amber)}
-.term-body{padding:18px;font-family:"IBM Plex Mono",monospace;direction:ltr;text-align:left;font-size:.86rem;line-height:1.9;white-space:pre-wrap;word-break:break-word}
-.t{color:var(--teal)}.a{color:var(--amber)}.m{color:#7d9aa0}.g{color:var(--green)}
-section{padding:76px 0}
-.sec-head{max-width:760px;margin-bottom:34px}.sec-head p{color:var(--mut);font-size:1.1rem}
-/* demo */
+.btn.ghost:hover{border-color:var(--teal);color:var(--teal)}
+
+/* ---------- sticky header ---------- */
+.site-head{position:sticky;inset-block-start:0;z-index:50;background:rgba(6,16,19,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.head-in{min-height:var(--head);display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;flex:none;min-height:44px}
+.mark{width:42px;height:42px;flex:none;border:1px solid var(--teal);border-radius:11px;display:grid;place-items:center;color:var(--teal);background:rgba(53,230,198,.07)}
+.brand b{font-size:1.18rem;letter-spacing:.01em;line-height:1.15;display:block}
+.brand small{display:block;color:var(--faint);font-weight:600;font-size:.78rem;line-height:1.25}
+.nav{display:flex;gap:2px;margin-inline-start:auto}
+.nav a{position:relative;text-decoration:none;color:var(--mut);font-weight:700;font-size:.97rem;padding:10px 13px;min-height:44px;display:inline-flex;align-items:center;border-radius:9px;transition:color .15s}
+.nav a::after{content:"";position:absolute;inset-inline:13px;inset-block-end:5px;height:2px;border-radius:2px;background:var(--teal);transform:scaleX(0);transform-origin:inline-end;transition:transform .22s var(--ease)}
+.nav a:hover{color:var(--ink)}
+.nav a[aria-current="true"]{color:var(--teal)}
+.nav a[aria-current="true"]::after{transform:scaleX(1)}
+.head-cta{flex:none;min-height:46px;padding:10px 20px;font-size:.95rem}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(178,220,214,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(178,220,214,.045) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(#000 62%,transparent 98%);-webkit-mask-image:linear-gradient(#000 62%,transparent 98%)}
+.hero-ghost{position:absolute;inset-block-end:-.28em;inset-inline-end:-.05em;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:clamp(7rem,17vw,15rem);line-height:1;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1px rgba(53,230,198,.13);direction:ltr;pointer-events:none;user-select:none}
+.hero .wrap{position:relative;padding-block:72px 0}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:56px;align-items:center}
+.kicker{display:flex;align-items:center;gap:12px;color:var(--teal);font-weight:800;font-size:.86rem;letter-spacing:.1em;margin:0 0 22px}
+.kicker::before{content:"";width:34px;height:2px;background:var(--teal);flex:none}
+h1 em{font-style:normal;color:var(--teal)}
+h1 .amb{color:var(--amber)}
+.lead{color:var(--mut);font-size:1.22rem;line-height:1.7;max-width:36rem;margin:26px 0 0}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.terminal{background:#040e10;border:1px solid var(--line2);border-radius:16px;overflow:hidden;box-shadow:0 34px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05)}
+.term-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--faint);font-size:.82rem}
+.dots{display:flex;gap:7px;flex:none}.dots i{width:10px;height:10px;border-radius:50%;background:#26454e;display:block}.dots i:first-child{background:var(--amber)}.dots i:nth-child(2){background:#3d6a72}
+.term-title{font-family:"IBM Plex Mono",monospace;direction:ltr;font-size:.8rem;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.term-live{display:inline-flex;align-items:center;gap:7px;font-family:"IBM Plex Mono",monospace;direction:ltr;font-size:.72rem;font-weight:600;color:var(--green);border:1px solid rgba(87,223,141,.4);border-radius:999px;padding:2px 10px;flex:none}
+.term-body{margin:0;padding:22px 22px 26px;font-family:"IBM Plex Mono",monospace;direction:ltr;text-align:left;font-size:.9rem;line-height:2;white-space:pre-wrap;word-break:break-word}
+.t{color:var(--teal)}.a{color:var(--amber)}.m{color:#7f9aa1}.g{color:var(--green)}
+.cursor{display:inline-block;width:8px;height:1.05em;background:var(--teal);vertical-align:text-bottom;margin-inline-start:4px;animation:blink 1.15s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.proof{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin-top:68px;border-top:1px solid var(--line)}
+.proof>div{padding:26px 28px 34px}
+.proof>div+div{border-inline-start:1px solid var(--line)}
+.proof b{font-family:"Frank Ruhl Libre",serif;font-size:2.1rem;font-weight:900;display:block;line-height:1.1}
+.proof b .u{color:var(--teal)}
+.proof span{color:var(--faint);font-size:.95rem;font-weight:600}
+
+/* ---------- sections ---------- */
+section{padding-block:92px}
+.sec-head{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;margin-bottom:44px;align-items:start}
+.sec-meta{display:flex;align-items:baseline;gap:12px;padding-top:14px;border-top:2px solid var(--teal);color:var(--teal);font-weight:800;font-size:.86rem;letter-spacing:.06em;margin:0}
+.sec-meta .n{font-family:"IBM Plex Mono",monospace;direction:ltr;color:var(--amber);font-size:.82rem;font-weight:600}
+.sec-head .sub{color:var(--mut);font-size:1.13rem;max-width:42rem;margin:16px 0 0}
 .demo-sec{background:var(--bg2);border-block:1px solid var(--line)}
-.console{border:1px solid var(--line);border-radius:24px;background:linear-gradient(180deg,var(--panel2),var(--panel));overflow:hidden}
-.console-top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;padding:18px 20px;border-bottom:1px solid var(--line)}
-.live{display:inline-flex;gap:8px;align-items:center;font-weight:800}.pulse{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 6px rgba(74,222,128,.15)}
-.badge{border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:800}
-.controls{display:flex;gap:8px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.18)}
-.controls button{border-radius:999px;border:1px solid var(--line);background:#0a1c20;color:var(--ink);padding:10px 18px;font-weight:800}
-.controls button.main{background:var(--teal);color:#04201b;border-color:var(--teal)}
-.controls button.danger{border-color:#6b3535;color:#ffb4b4}
+
+/* ---------- console ---------- */
+.console{border:1px solid var(--line2);border-radius:22px;background:linear-gradient(180deg,var(--panel2),var(--panel) 240px);overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.05)}
+.console-top{display:flex;justify-content:space-between;gap:14px 20px;align-items:center;flex-wrap:wrap;padding:16px 22px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.22)}
+.console-id{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.live{display:inline-flex;gap:10px;align-items:center;font-weight:800;font-size:1.05rem}
+.pulse{position:relative;width:10px;height:10px;border-radius:50%;background:var(--green);flex:none}
+.pulse::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid rgba(87,223,141,.55);animation:ring 2.4s var(--ease) infinite}
+@keyframes ring{0%{transform:scale(.55);opacity:1}70%,100%{transform:scale(1.15);opacity:0}}
+.ver{font-family:"IBM Plex Mono",monospace;direction:ltr;font-size:.82rem;font-weight:600;color:var(--teal);background:rgba(53,230,198,.09);border:1px solid rgba(53,230,198,.35);border-radius:999px;padding:3px 12px}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,182,92,.55);color:var(--amber);background:rgba(255,182,92,.07);border-radius:999px;padding:5px 14px;font-size:.84rem;font-weight:800;line-height:1.35}
+.controls{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+.ctrl-group{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.ctrl-label{font-size:.82rem;font-weight:800;color:var(--faint);letter-spacing:.05em;margin-inline-end:2px}
+.controls button{min-height:50px;border-radius:999px;border:1px solid var(--line2);background:#0a1c21;color:var(--ink);padding:11px 20px;font-weight:800;font-size:.98rem;line-height:1.2;display:inline-flex;align-items:center;gap:8px;transition:transform .15s var(--ease),border-color .15s,background .15s,color .15s}
+.controls button:hover:not(:disabled){transform:translateY(-1px);border-color:var(--teal)}
+.controls button:active:not(:disabled){transform:translateY(0)}
+.controls button.main{background:var(--teal);color:var(--teal-ink);border-color:var(--teal);padding-inline:24px}
+.controls button.main:hover:not(:disabled){background:#55efd4}
+.controls button.danger{border-color:rgba(255,125,116,.5);color:#ffb3ad;background:rgba(255,125,116,.06)}
+.controls button.danger:hover:not(:disabled){border-color:var(--red)}
+.controls .util button{min-height:46px;padding:9px 16px;font-size:.92rem;color:var(--mut);background:transparent}
+.controls button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
 .controls button:disabled{opacity:.45;cursor:not-allowed}
-.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:20px}
-.stage{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(0,0,0,.16);position:relative;transition:.3s}
-.stage small{color:var(--mut);display:block}.stage b{font-size:1.05rem}
-.stage .st{margin-top:10px;font-size:.85rem;font-weight:800;color:var(--mut)}
-.stage .bar{height:6px;background:#17333a;border-radius:99px;margin-top:12px;overflow:hidden}.stage .bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .25s}
-.stage.running{border-color:var(--teal)}.stage.running .st{color:var(--teal)}
-.stage.done{border-color:#256b4a}.stage.done .st{color:var(--green)}.stage.done .bar i{background:var(--green);width:100%!important}
-.stage.failed{border-color:var(--red)}.stage.failed .st{color:var(--red)}.stage.failed .bar i{background:var(--red)}
-.num{font-family:"IBM Plex Mono",monospace;color:var(--amber);font-size:.8rem}
-.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:0;border-top:1px solid var(--line)}
-.panel{padding:20px}.panel+.panel{border-inline-start:1px solid var(--line)}
-.panel h3{margin-bottom:14px}
-.envs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.env{border:1px solid var(--line);border-radius:16px;padding:16px}
-.env .name{font-family:"IBM Plex Mono",monospace;direction:ltr;text-align:right;font-weight:600}
-.health{font-family:"Frank Ruhl Libre",serif;font-size:2.2rem;line-height:1;margin:10px 0 4px}
-.env p{margin:2px 0;color:var(--mut);font-size:.9rem}.env.bad{border-color:var(--red)}.env.bad .health{color:var(--red)}
-.log{background:#041012;border:1px solid var(--line);border-radius:14px;padding:14px;height:230px;overflow:auto;font-family:"IBM Plex Mono",monospace;direction:ltr;text-align:left;font-size:.78rem;line-height:1.8}
-.log div{white-space:pre-wrap;word-break:break-word}
-.feed{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.feed li{display:flex;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px}
-.feed time{color:var(--amber);font-family:"IBM Plex Mono",monospace;font-size:.8rem;direction:ltr;white-space:nowrap;padding-top:3px}
-.feed span{color:var(--mut);display:block;font-size:.9rem}
-.infra{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:20px;border-top:1px solid var(--line)}
-.infra div{border:1px solid var(--line);border-radius:14px;padding:14px}.infra b{display:block}.infra span{color:var(--mut);font-size:.9rem}
-.statusline{padding:14px 20px;border-top:1px solid var(--line);font-weight:800;color:var(--teal)}
-/* services */
-.services{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden}
-.svc{background:var(--bg);padding:24px;min-height:190px}.svc p{color:var(--mut);margin:8px 0 0}.svc svg{color:var(--teal);margin-bottom:14px}
-.svc:nth-child(even) svg{color:var(--amber)}
-.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.cmp{border:1px solid var(--line);border-radius:20px;padding:26px}.cmp.good{border-color:var(--teal);background:var(--panel)}
-.cmp ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px}.cmp li{padding-inline-start:28px;position:relative;color:var(--mut)}
-.cmp li:before{content:"×";position:absolute;inset-inline-start:0;color:var(--red);font-weight:900}
-.cmp.good li{color:var(--ink)}.cmp.good li:before{content:"✓";color:var(--teal)}
-.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
-.price{border:1px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column}
-.price.featured{background:var(--teal);color:#04201b;border-color:var(--teal)}
-.price .amount{font-family:"Frank Ruhl Libre",serif;font-size:2.4rem;font-weight:900;line-height:1.1;margin:14px 0}
-.price ul{padding-inline-start:20px;color:var(--mut);flex:1}.price.featured ul{color:#0a3d35}
-.price .btn{width:100%}.featured .btn{background:#04201b;color:#fff;border-color:#04201b}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.step{border-top:2px solid var(--teal);padding-top:16px}.step b{font-family:"Frank Ruhl Libre",serif;font-size:2rem;color:var(--amber)}
-.step p{color:var(--mut)}
-details{border-bottom:1px solid var(--line);padding:6px 0}
-summary{cursor:pointer;font-weight:800;font-size:1.1rem;padding:14px 0;min-height:44px}
-details p{color:var(--mut);margin-top:0;max-width:760px}
-.final{background:radial-gradient(600px 300px at 50% 0%,rgba(46,230,200,.16),transparent),var(--bg2);border-top:1px solid var(--line);text-align:center}
-.final .lead{margin-inline:auto}.final .ctas{justify-content:center}
-footer{border-top:1px solid var(--line);padding:32px 0 110px;color:var(--mut)}
-.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.foot a{min-height:44px;display:inline-flex;align-items:center;padding:6px 0}
-.wa-float{position:fixed;inset-inline-end:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:20;background:#22c55e;color:#04170b;font-weight:900;text-decoration:none;border-radius:999px;padding:14px 20px;min-height:52px;display:inline-flex;align-items:center;box-shadow:0 16px 40px rgba(0,0,0,.4)}
-:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
-@media(max-width:900px){.hero-grid,.grid2{grid-template-columns:1fr}.panel+.panel{border-inline-start:0;border-top:1px solid var(--line)}.pipeline{grid-template-columns:1fr 1fr}.services,.infra,.steps{grid-template-columns:1fr 1fr}.pricing,.compare{grid-template-columns:1fr}}
-@media(max-width:560px){section{padding:54px 0}.pipeline,.envs,.services,.infra,.steps{grid-template-columns:1fr}.topbar{margin-bottom:36px}.nav{display:none}.ctas .btn{flex:1}.proof{gap:18px}.term-body{font-size:.76rem}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+.pipe-wrap{padding:24px 22px 6px}
+.pipe-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.pipe-head h3{font-size:1.15rem}
+.pipe-head .mono{color:var(--faint);font-size:.78rem;letter-spacing:.08em}
+.pipeline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:26px}
+.stage{position:relative;border:1px solid var(--line);border-radius:16px;padding:18px 16px 16px;background:rgba(0,0,0,.2);min-height:148px;transition:border-color .3s,background .3s}
+.stage:not(:last-child)::after{content:"";position:absolute;inset-block-start:38px;inset-inline-end:-27px;width:26px;height:2px;background:var(--line2)}
+.stage:not(:last-child)::before{content:"";position:absolute;inset-block-start:34px;inset-inline-end:-27px;border:5px solid transparent;border-inline-end-color:var(--line2);border-inline-start:0;z-index:1}
+.stage.done:not(:last-child)::after{background:rgba(87,223,141,.65)}
+.stage.done:not(:last-child)::before{border-inline-end-color:rgba(87,223,141,.65)}
+.stage .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.num{font-family:"IBM Plex Mono",monospace;direction:ltr;color:var(--amber);font-size:.74rem;font-weight:600;letter-spacing:.07em}
+.state-ic{width:26px;height:26px;flex:none;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:.78rem;font-weight:800;color:var(--faint);line-height:1}
+.stage b{font-size:1.12rem;display:block;line-height:1.3}
+.stage .st{margin-top:5px;font-size:.88rem;font-weight:800;color:var(--faint);min-height:1.5em}
+.stage .bar{height:6px;background:#16303a;border-radius:99px;margin-top:14px;overflow:hidden}
+.stage .bar i{display:block;height:100%;width:0;background:var(--teal);border-radius:99px;transition:width .25s var(--ease)}
+.stage.running{border-color:var(--teal);background:rgba(53,230,198,.06)}
+.stage.running .st{color:var(--teal)}
+.stage.running .state-ic{border-color:var(--teal);color:var(--teal)}
+.stage.running .state-ic span{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:blink 1s steps(1) infinite}
+.stage.done{border-color:rgba(87,223,141,.4)}
+.stage.done .st{color:var(--green)}
+.stage.done .state-ic{background:var(--green);border-color:var(--green);color:#04240f}
+.stage.done .bar i{background:var(--green);width:100%!important}
+.stage.failed{border-color:var(--red);background:rgba(255,125,116,.07)}
+.stage.failed .st{color:var(--red)}
+.stage.failed .state-ic{background:var(--red);border-color:var(--red);color:#2b0705}
+.stage.failed .bar i{background:var(--red)}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);border-top:1px solid var(--line);margin-top:22px}
+.panel{padding:24px 22px;min-width:0}
+.panel+.panel{border-inline-start:1px solid var(--line)}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-bottom:16px}
+.panel-head h3{font-size:1.15rem}
+.panel-head .mono{color:var(--faint);font-size:.78rem;letter-spacing:.08em}
+.envs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.env{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(0,0,0,.16);min-height:176px;transition:border-color .3s,background .3s}
+.env-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.env .name{font-family:"IBM Plex Mono",monospace;direction:ltr;font-weight:600;font-size:.86rem}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;font-weight:800;line-height:1.3;border-radius:999px;padding:2px 10px;border:1px solid rgba(87,223,141,.45);color:var(--green);background:rgba(87,223,141,.07)}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.env.bad{border-color:var(--red);background:rgba(255,125,116,.06)}
+.env.bad .chip{border-color:rgba(255,125,116,.55);color:var(--red);background:rgba(255,125,116,.08)}
+.env-main{display:flex;align-items:center;gap:14px;margin-top:14px}
+.gauge{position:relative;width:76px;height:76px;flex:none;color:var(--teal)}
+.env.bad .gauge{color:var(--red)}
+.gauge svg{transform:rotate(-90deg);display:block}
+.gauge .track{stroke:#16303a}
+.gauge .val{stroke:currentColor;stroke-linecap:round}
+.gauge b{position:absolute;inset:0;display:grid;place-items:center;font-family:"Frank Ruhl Libre",serif;font-size:1.45rem;font-weight:900;color:var(--ink);line-height:1}
+.env.bad .gauge b{color:var(--red)}
+.env-info{min-width:0}
+.env-info .he{font-weight:800;line-height:1.3}
+.env-info p{margin:2px 0 0;color:var(--faint);font-size:.86rem;line-height:1.45}
+.env-stats{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.stat{font-family:"IBM Plex Mono",monospace;direction:ltr;font-size:.76rem;font-weight:500;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:3px 9px;background:rgba(255,255,255,.02);white-space:nowrap}
+.stat b{color:var(--ink);font-weight:600}
+.log-box{margin-top:26px}
+.log{background:var(--well);border:1px solid var(--line);border-radius:14px;padding:16px 18px;height:248px;overflow:auto;font-family:"IBM Plex Mono",monospace;direction:ltr;text-align:left;font-size:.82rem;line-height:1.95;color:#c4d6d2;counter-reset:logline;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.log div{white-space:pre-wrap;word-break:break-word;padding-inline-start:38px;position:relative;counter-increment:logline}
+.log div::before{content:counter(logline,decimal-leading-zero);position:absolute;inset-inline-start:0;color:#3f5f68;font-size:.72rem;line-height:2.2}
+.feed{list-style:none;margin:0;padding:0;position:relative}
+.feed::before{content:"";position:absolute;inset-block:8px 8px;inset-inline-start:5px;width:2px;background:var(--line)}
+.feed li{position:relative;padding:0 0 20px 0;padding-inline-start:30px}
+.feed li:last-child{padding-bottom:4px}
+.feed li::before{content:"";position:absolute;inset-inline-start:0;inset-block-start:7px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--teal)}
+.feed li:first-child::before{background:var(--teal)}
+.feed time{color:var(--amber);font-family:"IBM Plex Mono",monospace;font-size:.78rem;font-weight:600;direction:ltr;unicode-bidi:isolate;display:block;line-height:1.5}
+.feed b{display:block;line-height:1.4;margin-top:1px}
+.feed span{color:var(--mut);display:block;font-size:.93rem;line-height:1.55}
+.infra{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.infra>div{padding:20px 22px}
+.infra>div+div{border-inline-start:1px solid var(--line)}
+.infra .mono{display:block;color:var(--amber);font-size:.72rem;font-weight:600;letter-spacing:.08em;margin-bottom:7px;text-align:start;direction:rtl}
+.infra .mono i{font-style:normal;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.infra b{display:block;line-height:1.35}
+.infra span{color:var(--faint);font-size:.92rem;line-height:1.55;display:block;margin-top:3px}
+.statusline{display:flex;align-items:center;gap:12px;padding:17px 22px;border-top:1px solid var(--line);background:rgba(0,0,0,.25);font-weight:800;color:var(--teal);line-height:1.5;min-height:62px}
+.statusline::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;flex:none;box-shadow:0 0 0 5px rgba(255,255,255,.05)}
+
+/* ---------- services ---------- */
+.services{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.svc{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:20px;align-items:start;padding-block:30px;border-bottom:1px solid var(--line)}
+.svc:nth-child(odd){padding-inline-end:36px}
+.svc:nth-child(even){border-inline-start:1px solid var(--line);padding-inline-start:36px}
+.svc-ic{width:52px;height:52px;border:1px solid var(--line2);border-radius:14px;display:grid;place-items:center;color:var(--teal);background:rgba(53,230,198,.05);transition:border-color .2s,background .2s}
+.svc:nth-child(4n+2) .svc-ic,.svc:nth-child(4n+3) .svc-ic{color:var(--amber);background:rgba(255,182,92,.05)}
+.svc:hover .svc-ic{border-color:currentColor}
+.svc p{color:var(--mut);margin:7px 0 0;max-width:26rem}
+.svc .idx{font-family:"IBM Plex Mono",monospace;direction:ltr;color:#41616b;font-size:.8rem;font-weight:600;padding-top:6px}
+
+/* ---------- compare ---------- */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.cmp{border:1px solid var(--line);border-radius:20px;padding:32px;background:rgba(255,255,255,.012)}
+.cmp.good{border-color:rgba(53,230,198,.55);background:linear-gradient(180deg,rgba(53,230,198,.08),rgba(53,230,198,.02));box-shadow:inset 0 1px 0 rgba(53,230,198,.18)}
+.cmp h3{display:flex;align-items:center;gap:12px;font-size:1.45rem}
+.cmp h3 .dot{width:11px;height:11px;border-radius:50%;background:var(--red);flex:none}
+.cmp.good h3 .dot{background:var(--teal)}
+.cmp ul{list-style:none;padding:0;margin:22px 0 0}
+.cmp li{display:flex;gap:14px;align-items:flex-start;padding-block:13px;border-top:1px solid var(--line);color:var(--mut);line-height:1.55}
+.cmp.good li{color:var(--ink);font-weight:600}
+.cmp li .mk{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:.76rem;font-weight:800;margin-top:1px;border:1px solid rgba(255,125,116,.5);color:var(--red)}
+.cmp.good li .mk{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
+
+/* ---------- pricing ---------- */
+.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.price{position:relative;border:1px solid var(--line);border-radius:22px;padding:34px 30px;display:flex;flex-direction:column;background:var(--panel)}
+.price.featured{background:var(--teal);color:var(--teal-ink);border-color:var(--teal);box-shadow:0 30px 64px rgba(53,230,198,.16)}
+.price .tag{align-self:flex-start;font-size:.78rem;font-weight:800;letter-spacing:.05em;border:1px solid var(--line2);color:var(--faint);border-radius:999px;padding:3px 12px;margin-bottom:18px}
+.price.featured .tag{border-color:rgba(3,33,27,.45);color:var(--teal-ink)}
+.price h3{font-size:1.5rem}
+.price .amount{font-family:"Frank Ruhl Libre",serif;font-size:2.65rem;font-weight:900;line-height:1.12;margin:16px 0 4px;letter-spacing:-.01em}
+.price ul{list-style:none;padding:0;margin:20px 0 30px;flex:1}
+.price li{display:flex;gap:11px;align-items:flex-start;padding-block:9px;border-top:1px solid var(--line);color:var(--mut);line-height:1.55}
+.price li::before{content:"✓";color:var(--teal);font-weight:800;flex:none}
+.price.featured li{color:#07332a;border-top-color:rgba(3,33,27,.2);font-weight:600}
+.price.featured li::before{color:var(--teal-ink)}
+.price .btn{width:100%}
+.featured .btn{background:var(--teal-ink);color:#fff;border-color:var(--teal-ink)}
+.featured .btn:hover{background:#07332a}
+
+/* ---------- steps / faq ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line)}
+.step{position:relative;padding-block:30px 6px;padding-inline-end:26px}
+.step::before{content:"";position:absolute;inset-block-start:-1px;inset-inline-start:0;width:56px;height:3px;background:var(--teal);border-radius:3px}
+.step:nth-child(even)::before{background:var(--amber)}
+.step+ .step{padding-inline-start:26px}
+.step .no{font-family:"IBM Plex Mono",monospace;direction:ltr;display:inline-block;color:var(--amber);font-size:.82rem;font-weight:600;letter-spacing:.1em;margin-bottom:12px}
+.step h3{font-size:1.45rem}
+.step p{color:var(--mut);margin:9px 0 0}
+.faq{max-width:880px}
+details{border-bottom:1px solid var(--line)}
+details:first-of-type{border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:800;font-size:1.13rem;line-height:1.45;padding:20px 4px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:20px;list-style:none;transition:color .15s}
+summary::-webkit-details-marker{display:none}
+summary:hover{color:var(--teal)}
+summary .pm{width:32px;height:32px;flex:none;border:1px solid var(--line2);border-radius:50%;display:grid;place-items:center;color:var(--teal);font-size:1.05rem;font-weight:600;line-height:1;transition:transform .25s var(--ease),background .2s}
+details[open] summary .pm{transform:rotate(45deg);background:rgba(53,230,198,.1)}
+details p{color:var(--mut);margin:0;padding:0 4px 24px;max-width:46rem;font-size:1.05rem}
+
+/* ---------- final / footer ---------- */
+.final{position:relative;overflow:hidden;background:var(--bg2);border-top:1px solid var(--line);text-align:center;padding-block:110px}
+.final::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(178,220,214,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(178,220,214,.04) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(720px 420px at 50% 42%,#000,transparent 78%);-webkit-mask-image:radial-gradient(720px 420px at 50% 42%,#000,transparent 78%)}
+.final .wrap{position:relative}
+.final h2{font-size:clamp(2.4rem,5.4vw,4.2rem)}
+.final .lead{margin:22px auto 0}
+.final .ctas{justify-content:center}
+footer{border-top:1px solid var(--line);padding-block:64px 44px;color:var(--mut)}
+.foot-top{display:flex;justify-content:space-between;gap:28px 48px;flex-wrap:wrap;margin-bottom:44px}
+.foot-id b{color:var(--ink);font-size:1.15rem}
+.foot-id p{margin:6px 0 0;color:var(--faint);font-size:.95rem;max-width:26rem}
+.foot-wa{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:12px 22px;border:1px solid rgba(87,223,141,.5);border-radius:999px;color:var(--green);font-weight:800;text-decoration:none;transition:background .15s,transform .15s var(--ease)}
+.foot-wa:hover{background:rgba(87,223,141,.08);transform:translateY(-1px)}
+.portfolio h3{font-family:Assistant,sans-serif;font-size:.86rem;font-weight:800;letter-spacing:.08em;color:var(--faint);margin-bottom:14px}
+.pf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pf{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:16px;padding:18px;text-decoration:none;min-height:118px;transition:border-color .18s,background .18s,transform .18s var(--ease)}
+.pf:hover{border-color:var(--teal);background:rgba(53,230,198,.045);transform:translateY(-2px)}
+.pf .pf-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pf b{color:var(--ink);font-size:1.05rem;line-height:1.3}
+.pf .ext{color:var(--teal);font-weight:800;flex:none}
+.pf span{color:var(--faint);font-size:.92rem;line-height:1.55}
+.foot-note{margin-top:36px;padding-top:22px;border-top:1px solid var(--line);color:var(--faint);font-size:.9rem;display:flex;justify-content:space-between;gap:12px 32px;flex-wrap:wrap}
+
+/* ---------- responsive ---------- */
+@media(max-width:1020px){
+  .pipeline{gap:14px}
+  .stage:not(:last-child)::after{inset-inline-end:-15px;width:14px}
+  .stage:not(:last-child)::before{display:none}
+  .infra{grid-template-columns:1fr 1fr}
+  .infra>div:nth-child(3){border-inline-start:0}
+  .infra>div:nth-child(n+3){border-top:1px solid var(--line)}
+  .pf-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:900px){
+  :root{--head:118px}
+  .head-in{flex-wrap:wrap;gap:0 16px;padding-block:10px 0;min-height:0}
+  .brand{order:1}.head-cta{order:2;margin-inline-start:auto}
+  .nav{order:3;width:100%;margin:0;border-top:1px solid var(--line)}
+  .nav a{flex:1;justify-content:center;padding-inline:4px;font-size:.92rem;white-space:nowrap}
+  .hero .wrap{padding-top:52px}
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .sec-head{grid-template-columns:1fr;gap:18px}
+  .sec-meta{max-width:280px}
+  .grid2{grid-template-columns:1fr}
+  .panel+.panel{border-inline-start:0;border-top:1px solid var(--line)}
+  .pipeline{grid-template-columns:1fr 1fr}
+  .stage::before,.stage::after{display:none!important}
+  .stage:last-child{grid-column:span 2}
+  .services{grid-template-columns:1fr}
+  .svc:nth-child(even){border-inline-start:0;padding-inline-start:0}
+  .svc:nth-child(odd){padding-inline-end:0}
+  .pricing,.compare{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr;gap:34px 0;border-top:0}
+  .step{border-top:1px solid var(--line);padding-top:24px}
+  section{padding-block:72px}
+}
+@media(max-width:600px){
+  body{font-size:16.5px}
+  .wrap{padding-inline:18px}
+  .brand small{display:none}
+  .head-cta{padding-inline:16px;font-size:.9rem}
+  .hero-ghost{font-size:6.5rem;inset-block-end:auto;inset-block-start:14px}
+  .ctas .btn{flex:1 1 100%}
+  .term-body{font-size:.8rem;padding:18px}
+  .proof{grid-template-columns:1fr;margin-top:52px}
+  .proof>div{display:flex;align-items:baseline;gap:16px;padding:18px 2px}
+  .proof>div+div{border-inline-start:0;border-top:1px solid var(--line)}
+  .proof b{font-size:1.7rem;flex:none;min-width:7.5rem}
+  .console-top,.controls,.pipe-wrap,.panel,.statusline{padding-inline:16px}
+  .controls{flex-direction:column;align-items:stretch}
+  .ctrl-group{width:100%}
+  .ctrl-group .main{flex:1 1 100%;justify-content:center;min-height:56px}
+  .ctrl-group button:not(.main){flex:1;justify-content:center}
+  .ctrl-label{width:100%}
+  .pipeline{grid-template-columns:1fr}
+  .stage{min-height:0}
+  .stage:last-child{grid-column:auto}
+  .envs{grid-template-columns:1fr}
+  .env{min-height:0}
+  .infra{grid-template-columns:1fr}
+  .infra>div+div{border-inline-start:0;border-top:1px solid var(--line)}
+  .svc{grid-template-columns:48px minmax(0,1fr);gap:16px;padding-block:24px}
+  .svc .idx{display:none}
+  .svc-ic{width:48px;height:48px}
+  .cmp,.price{padding:26px 22px}
+  .steps{grid-template-columns:1fr;gap:30px}
+  .step+.step{padding-inline-start:0}
+  .pf-grid{grid-template-columns:1fr}
+  .pf{min-height:0}
+  .final{padding-block:80px}
+  .log{font-size:.76rem;height:228px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+@media print{
+  .site-head,.controls,.skip{display:none}
+  body{background:#fff;color:#111}
+  section{padding-block:36px}
+}
 </style>
 </head>
 <body>
-<header class="hero"><div class="wrap">
-<div class="topbar">
-<div class="brand"><span class="mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V9l8-5 8 5v11"/><path d="M8 20v-6h8v6M12 4v4"/></svg></span><span><b>ForgeOps</b><small>מיכאל פדורובסקי · DevOps ואוטומציה</small></span></div>
-<nav class="nav"><a href="#demo">הדגמה חיה</a><a href="#services">שירותים</a><a href="#pricing">מחירים</a><a href="#faq">שאלות</a></nav>
-</div>
-<div class="hero-grid">
-<div>
-<p class="eyebrow">DEVOPS בלי דרמה · בלי לילות לבנים</p>
-<h1>מהקוד לפרודקשן.<br><em>אוטומטי.</em> <span class="amb">בטוח.</span><br>בכל פעם.</h1>
-<p class="lead">אני בונה לעסקים ולצוותי פיתוח את התשתית שמאחורי המוצר: pipelines שפורסים לבד, שרתים שמנוטרים מסביב לשעון, גיבויים שנבדקים באמת — ו־rollback אחד כשמשהו משתבש.</p>
-<div class="ctas"><a class="btn primary" href="#demo">צפה בהדגמה חיה ↓</a><a class="btn amber" href="https://wa.me/972547632418">שיחת ייעוץ חינם בוואטסאפ</a></div>
-<div class="proof">
-<div><b>CI/CD</b><span>מה־commit ועד הלקוח</span></div>
-<div><b>24/7</b><span>ניטור והתראות</span></div>
-<div><b>1 לחיצה</b><span>פריסה או חזרה אחורה</span></div>
-</div>
-</div>
-<div class="terminal" aria-label="דוגמת פקודות DevOps">
-<div class="term-head"><span class="dots"><i></i><i></i><i></i></span><span class="mono">forgeops — production</span></div>
-<div class="term-body"><span class="m">$</span> git push origin main
+<a class="skip" href="#demo">דלגו להדגמה החיה</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="#top" aria-label="ForgeOps — לראש העמוד">
+      <span class="mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M8 20v-6h8v6M12 4v4"/></svg></span>
+      <span><b>ForgeOps</b><small>מיכאל פדורובסקי · DevOps ואוטומציה</small></span>
+    </a>
+    <nav class="nav" aria-label="ניווט ראשי">
+      <a href="#demo" data-nav="demo">הדגמה חיה</a>
+      <a href="#services" data-nav="services">שירותים</a>
+      <a href="#pricing" data-nav="pricing">מחירים</a>
+      <a href="#faq" data-nav="faq">שאלות</a>
+    </nav>
+    <a class="btn primary head-cta" href="https://wa.me/972547632418">ייעוץ חינם</a>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <span class="hero-ghost" aria-hidden="true">CI/CD</span>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="kicker">DEVOPS בלי דרמה · בלי לילות לבנים</p>
+        <h1>מהקוד לפרודקשן.<br><em>אוטומטי.</em> <span class="amb">בטוח.</span><br>בכל פעם.</h1>
+        <p class="lead">אני בונה לעסקים ולצוותי פיתוח את התשתית שמאחורי המוצר: pipelines שפורסים לבד, שרתים שמנוטרים מסביב לשעון, גיבויים שנבדקים באמת — ו־rollback אחד כשמשהו משתבש.</p>
+        <div class="ctas">
+          <a class="btn primary" href="#demo">צפה בהדגמה חיה <span class="arr" aria-hidden="true">↓</span></a>
+          <a class="btn amber" href="https://wa.me/972547632418">שיחת ייעוץ חינם בוואטסאפ</a>
+        </div>
+      </div>
+      <div class="terminal" role="img" aria-label="דוגמת פקודות DevOps: פריסה שעוברת בנייה, בדיקות וסריקת אבטחה בלי השבתה">
+        <div class="term-head">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term-title">forgeops — production</span>
+          <span class="term-live">● LIVE</span>
+        </div>
+        <pre class="term-body" aria-hidden="true"><span class="m">$</span> git push origin main
 <span class="t">✓</span> build        <span class="m">42s</span>
 <span class="t">✓</span> tests        <span class="m">318 passed</span>
 <span class="t">✓</span> security     <span class="m">0 critical</span>
 <span class="t">✓</span> deploy       <span class="m">zero downtime</span>
 <span class="a">→</span> health check <span class="g">200 OK · 84ms</span>
 
-<span class="m"># you shipped. the system did the rest.</span></div>
+<span class="m"># you shipped. the system did the rest.</span><span class="cursor"></span></pre>
+      </div>
+    </div>
+    <div class="proof">
+      <div><b>CI<span class="u">/</span>CD</b><span>מה־commit ועד הלקוח</span></div>
+      <div><b>24<span class="u">/</span>7</b><span>ניטור והתראות</span></div>
+      <div><b>1 לחיצה</b><span>פריסה או חזרה אחורה</span></div>
+    </div>
+  </div>
 </div>
-</div>
-</div></header>
 
 <main>
-<section class="demo-sec" id="demo"><div class="wrap">
-<div class="sec-head"><p class="eyebrow">נסו בעצמכם</p><h2>מרכז השליטה, בידיים שלכם</h2><p>לחצו “פרוס גרסה חדשה”, הזריקו תקלה, וראו איך המערכת עוצרת, מתריעה וחוזרת לגרסה יציבה — לפני שהלקוחות מרגישים.</p></div>
+<section class="demo-sec" id="demo" aria-labelledby="demo-h"><div class="wrap">
+  <div class="sec-head">
+    <p class="sec-meta"><span class="n">01</span> נסו בעצמכם</p>
+    <div>
+      <h2 id="demo-h">מרכז השליטה, בידיים שלכם</h2>
+      <p class="sub">לחצו “פרוס גרסה חדשה”, הזריקו תקלה, וראו איך המערכת עוצרת, מתריעה וחוזרת לגרסה יציבה — לפני שהלקוחות מרגישים.</p>
+    </div>
+  </div>
 
-<div class="console">
-<div class="console-top"><span class="live"><span class="pulse"></span> ForgeOps Console · <span id="version" class="mono">v2.4.1</span></span><span class="badge">הדגמה להמחשה — סימולציה, לא לקוח אמיתי</span></div>
-<div class="controls">
-<button class="main" id="deployBtn">▶ פרוס גרסה חדשה</button>
-<button class="danger" id="failBtn">הזריקו תקלה</button>
-<button id="rollbackBtn">↩ Rollback לגרסה יציבה</button>
-<button id="pauseBtn" aria-pressed="false">השהה</button>
-<button id="speedBtn">מהירות ×1</button>
-</div>
-<div class="pipeline" id="pipeline" aria-label="שלבי CI CD"></div>
-<div class="grid2">
-<div class="panel"><h3>סביבות</h3><div class="envs" id="envs"></div>
-<h3 style="margin-top:22px">לוג חי</h3><div class="log" id="log" aria-live="polite"></div></div>
-<div class="panel"><h3>יומן פריסות ואירועים</h3><ul class="feed" id="feed"></ul></div>
-</div>
-<div class="infra">
-<div><b>Infrastructure as Code</b><span>כל שרת מוגדר בקוד, משוחזר בדקות</span></div>
-<div><b>Containers</b><span>Docker זהה בפיתוח ובפרודקשן</span></div>
-<div><b>Monitoring</b><span>מדדים, לוגים והתראות לפני קריסה</span></div>
-<div><b>Backups</b><span>גיבוי אוטומטי + בדיקת שחזור</span></div>
-</div>
-<div class="statusline" id="status" role="status">המערכת יציבה. מוכנה לפריסה הבאה.</div>
-</div>
+  <div class="console">
+    <div class="console-top">
+      <div class="console-id">
+        <span class="live"><span class="pulse" aria-hidden="true"></span> ForgeOps Console</span>
+        <span class="ver" id="version">v2.4.1</span>
+      </div>
+      <span class="badge">הדגמה להמחשה — סימולציה, לא לקוח אמיתי</span>
+    </div>
+
+    <div class="controls" role="group" aria-label="כפתורי ההדגמה">
+      <div class="ctrl-group">
+        <button type="button" class="main" id="deployBtn"><span aria-hidden="true">▶</span> פרוס גרסה חדשה</button>
+        <button type="button" class="danger" id="failBtn">הזריקו תקלה</button>
+        <button type="button" id="rollbackBtn"><span aria-hidden="true">↩</span> Rollback לגרסה יציבה</button>
+      </div>
+      <div class="ctrl-group util">
+        <span class="ctrl-label" aria-hidden="true">קצב</span>
+        <button type="button" id="pauseBtn" aria-pressed="false">השהה</button>
+        <button type="button" id="speedBtn">מהירות ×1</button>
+      </div>
+    </div>
+
+    <div class="pipe-wrap">
+      <div class="pipe-head"><h3>פייפליין פריסה</h3><span class="mono">COMMIT → PRODUCTION</span></div>
+      <ol class="pipeline" id="pipeline" aria-label="שלבי CI CD"></ol>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head"><h3>סביבות</h3><span class="mono">ENVIRONMENTS</span></div>
+        <div class="envs" id="envs"></div>
+        <div class="log-box">
+          <div class="panel-head"><h3>לוג חי</h3><span class="mono">LIVE LOG</span></div>
+          <div class="log" id="log" aria-live="polite" aria-label="לוג ההדגמה" tabindex="0"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>יומן פריסות ואירועים</h3><span class="mono">EVENTS</span></div>
+        <ul class="feed" id="feed"></ul>
+      </div>
+    </div>
+
+    <div class="infra">
+      <div><span class="mono"><i>IaC</i></span><b>Infrastructure as Code</b><span>כל שרת מוגדר בקוד, משוחזר בדקות</span></div>
+      <div><span class="mono"><i>DOCKER</i></span><b>Containers</b><span>Docker זהה בפיתוח ובפרודקשן</span></div>
+      <div><span class="mono"><i>24/7</i></span><b>Monitoring</b><span>מדדים, לוגים והתראות לפני קריסה</span></div>
+      <div><span class="mono"><i>RESTORE ✓</i></span><b>Backups</b><span>גיבוי אוטומטי + בדיקת שחזור</span></div>
+    </div>
+    <div class="statusline" id="status" role="status">המערכת יציבה. מוכנה לפריסה הבאה.</div>
+  </div>
 </div></section>
 
-<section id="services"><div class="wrap">
-<div class="sec-head"><p class="eyebrow">מה אני בונה ומתחזק</p><h2>כל מה שמחזיק מוצר באוויר</h2></div>
-<div class="services" id="svcGrid"></div>
+<section id="services" aria-labelledby="svc-h"><div class="wrap">
+  <div class="sec-head">
+    <p class="sec-meta"><span class="n">02</span> מה אני בונה ומתחזק</p>
+    <div><h2 id="svc-h">כל מה שמחזיק מוצר באוויר</h2></div>
+  </div>
+  <div class="services" id="svcGrid"></div>
 </div></section>
 
-<section style="padding-top:0"><div class="wrap">
-<div class="sec-head"><h2>ידני, או ForgeOps?</h2></div>
-<div class="compare">
-<div class="cmp"><h3>הדרך הידנית</h3><ul><li>“אצלי זה עובד” — בפרודקשן לא</li><li>פריסה בלילה, בידיים רועדות</li><li>מגלים קריסה מהלקוח הראשון</li><li>גיבוי שאף אחד לא ניסה לשחזר</li><li>ידע שנמצא רק בראש של אדם אחד</li></ul></div>
-<div class="cmp good"><h3>עם ForgeOps</h3><ul><li>אותה סביבה בכל מקום, בקוד</li><li>פריסה אוטומטית אחרי בדיקות</li><li>התראה אליי לפני שהלקוח שם לב</li><li>שחזור שנבדק, לא רק מובטח</li><li>תיעוד מלא — התשתית שייכת לכם</li></ul></div>
-</div>
+<section style="padding-top:0" aria-labelledby="cmp-h"><div class="wrap">
+  <div class="sec-head">
+    <p class="sec-meta"><span class="n">03</span> ההבדל בפועל</p>
+    <div><h2 id="cmp-h">ידני, או ForgeOps?</h2></div>
+  </div>
+  <div class="compare">
+    <div class="cmp"><h3><span class="dot" aria-hidden="true"></span>הדרך הידנית</h3><ul>
+      <li><span class="mk" aria-hidden="true">✕</span>“אצלי זה עובד” — בפרודקשן לא</li>
+      <li><span class="mk" aria-hidden="true">✕</span>פריסה בלילה, בידיים רועדות</li>
+      <li><span class="mk" aria-hidden="true">✕</span>מגלים קריסה מהלקוח הראשון</li>
+      <li><span class="mk" aria-hidden="true">✕</span>גיבוי שאף אחד לא ניסה לשחזר</li>
+      <li><span class="mk" aria-hidden="true">✕</span>ידע שנמצא רק בראש של אדם אחד</li>
+    </ul></div>
+    <div class="cmp good"><h3><span class="dot" aria-hidden="true"></span>עם ForgeOps</h3><ul>
+      <li><span class="mk" aria-hidden="true">✓</span>אותה סביבה בכל מקום, בקוד</li>
+      <li><span class="mk" aria-hidden="true">✓</span>פריסה אוטומטית אחרי בדיקות</li>
+      <li><span class="mk" aria-hidden="true">✓</span>התראה אליי לפני שהלקוח שם לב</li>
+      <li><span class="mk" aria-hidden="true">✓</span>שחזור שנבדק, לא רק מובטח</li>
+      <li><span class="mk" aria-hidden="true">✓</span>תיעוד מלא — התשתית שייכת לכם</li>
+    </ul></div>
+  </div>
 </div></section>
 
-<section id="pricing" class="demo-sec"><div class="wrap">
-<div class="sec-head"><p class="eyebrow">מחירים ברורים</p><h2>מתחילים בביקורת חינם</h2><p>המחיר הסופי נקבע אחרי היכרות עם התשתית — בלי הפתעות באמצע.</p></div>
-<div class="pricing">
-<article class="price"><h3>ביקורת תשתית</h3><div class="amount">חינם</div><ul><li>מיפוי שרתים, פריסות וגיבויים</li><li>סיכונים לפי סדר דחיפות</li><li>תוכנית פעולה כתובה</li></ul><a class="btn ghost" href="https://wa.me/972547632418">לקבוע ביקורת</a></article>
-<article class="price featured"><h3>הקמת DevOps</h3><div class="amount">מ־₪3,500</div><ul><li>Pipeline מלא: build, test, deploy</li><li>Docker וסביבות dev / staging / prod</li><li>ניטור, התראות וגיבויים</li><li>תיעוד והדרכה לצוות</li></ul><a class="btn" href="https://wa.me/972547632418">להתחיל פרויקט</a></article>
-<article class="price"><h3>ליווי חודשי</h3><div class="amount">₪1,500–4,500</div><ul><li>תחזוקה, עדכונים ואופטימיזציה</li><li>תגובה לתקלות ושיפורים שוטפים</li><li>בקרת עלויות ענן</li><li>דוח חודשי ברור</li></ul><a class="btn ghost" href="https://wa.me/972547632418">לשיחה בוואטסאפ</a></article>
-</div>
+<section id="pricing" class="demo-sec" aria-labelledby="price-h"><div class="wrap">
+  <div class="sec-head">
+    <p class="sec-meta"><span class="n">04</span> מחירים ברורים</p>
+    <div>
+      <h2 id="price-h">מתחילים בביקורת חינם</h2>
+      <p class="sub">המחיר הסופי נקבע אחרי היכרות עם התשתית — בלי הפתעות באמצע.</p>
+    </div>
+  </div>
+  <div class="pricing">
+    <article class="price"><span class="tag">צעד ראשון</span><h3>ביקורת תשתית</h3><div class="amount">חינם</div><ul><li>מיפוי שרתים, פריסות וגיבויים</li><li>סיכונים לפי סדר דחיפות</li><li>תוכנית פעולה כתובה</li></ul><a class="btn ghost" href="https://wa.me/972547632418">לקבוע ביקורת</a></article>
+    <article class="price featured"><span class="tag">הקמה מלאה</span><h3>הקמת DevOps</h3><div class="amount">מ־₪3,500</div><ul><li>Pipeline מלא: build, test, deploy</li><li>Docker וסביבות dev / staging / prod</li><li>ניטור, התראות וגיבויים</li><li>תיעוד והדרכה לצוות</li></ul><a class="btn" href="https://wa.me/972547632418">להתחיל פרויקט</a></article>
+    <article class="price"><span class="tag">שקט שוטף</span><h3>ליווי חודשי</h3><div class="amount">₪1,500–4,500</div><ul><li>תחזוקה, עדכונים ואופטימיזציה</li><li>תגובה לתקלות ושיפורים שוטפים</li><li>בקרת עלויות ענן</li><li>דוח חודשי ברור</li></ul><a class="btn ghost" href="https://wa.me/972547632418">לשיחה בוואטסאפ</a></article>
+  </div>
 </div></section>
 
-<section><div class="wrap">
-<div class="sec-head"><h2>איך עובדים יחד</h2></div>
-<div class="steps">
-<div class="step"><b>01</b><h3>ביקורת</h3><p>מבינים מה קיים, מה כואב ומה מסוכן — בחינם.</p></div>
-<div class="step"><b>02</b><h3>תוכנית</h3><p>הצעה כתובה עם שלבים, מחיר ולוח זמנים.</p></div>
-<div class="step"><b>03</b><h3>בנייה</h3><p>מקים, בודק ומתעד — בלי לעצור את העבודה שלכם.</p></div>
-<div class="step"><b>04</b><h3>שקט</h3><p>המערכת מנוטרת, אתם מפתחים ומוכרים.</p></div>
-</div>
+<section aria-labelledby="how-h"><div class="wrap">
+  <div class="sec-head">
+    <p class="sec-meta"><span class="n">05</span> התהליך</p>
+    <div><h2 id="how-h">איך עובדים יחד</h2></div>
+  </div>
+  <div class="steps">
+    <div class="step"><span class="no">STEP 01</span><h3>ביקורת</h3><p>מבינים מה קיים, מה כואב ומה מסוכן — בחינם.</p></div>
+    <div class="step"><span class="no">STEP 02</span><h3>תוכנית</h3><p>הצעה כתובה עם שלבים, מחיר ולוח זמנים.</p></div>
+    <div class="step"><span class="no">STEP 03</span><h3>בנייה</h3><p>מקים, בודק ומתעד — בלי לעצור את העבודה שלכם.</p></div>
+    <div class="step"><span class="no">STEP 04</span><h3>שקט</h3><p>המערכת מנוטרת, אתם מפתחים ומוכרים.</p></div>
+  </div>
 </div></section>
 
-<section id="faq" style="padding-top:0"><div class="wrap">
-<div class="sec-head"><h2>שאלות נפוצות</h2></div>
-<details><summary>אנחנו צוות קטן. זה לא מוגזם?</summary><p>בדיוק לצוות קטן זה משתלם: אוטומציה אחת טובה מחזירה שעות בכל שבוע ומונעת את הקריסה היקרה באמת. מתחילים קטן ומרחיבים לפי צורך.</p></details>
-<details><summary>אתה עובד עם מה שכבר יש לנו?</summary><p>כן. שרת Windows או Linux, ענן או מקומי, GitHub או אחר — משפרים את הקיים לפני שמחליפים משהו.</p></details>
-<details><summary>מי הבעלים של התשתית והסיסמאות?</summary><p>אתם, תמיד. הכול בחשבונות שלכם, מתועד, ובלי תלות בי כדי להמשיך לעבוד.</p></details>
-<details><summary>כמה זמן לוקחת הקמה?</summary><p>תלוי במורכבות; אחרי הביקורת החינמית תקבלו לוח זמנים כתוב לפני שמתחילים.</p></details>
+<section id="faq" style="padding-top:0" aria-labelledby="faq-h"><div class="wrap">
+  <div class="sec-head">
+    <p class="sec-meta"><span class="n">06</span> לפני שמתחילים</p>
+    <div><h2 id="faq-h">שאלות נפוצות</h2></div>
+  </div>
+  <div class="faq">
+    <details><summary>אנחנו צוות קטן. זה לא מוגזם?<span class="pm" aria-hidden="true">+</span></summary><p>בדיוק לצוות קטן זה משתלם: אוטומציה אחת טובה מחזירה שעות בכל שבוע ומונעת את הקריסה היקרה באמת. מתחילים קטן ומרחיבים לפי צורך.</p></details>
+    <details><summary>אתה עובד עם מה שכבר יש לנו?<span class="pm" aria-hidden="true">+</span></summary><p>כן. שרת Windows או Linux, ענן או מקומי, GitHub או אחר — משפרים את הקיים לפני שמחליפים משהו.</p></details>
+    <details><summary>מי הבעלים של התשתית והסיסמאות?<span class="pm" aria-hidden="true">+</span></summary><p>אתם, תמיד. הכול בחשבונות שלכם, מתועד, ובלי תלות בי כדי להמשיך לעבוד.</p></details>
+    <details><summary>כמה זמן לוקחת הקמה?<span class="pm" aria-hidden="true">+</span></summary><p>תלוי במורכבות; אחרי הביקורת החינמית תקבלו לוח זמנים כתוב לפני שמתחילים.</p></details>
+  </div>
 </div></section>
 
-<section class="final"><div class="wrap">
-<h2>הפריסה הבאה שלכם<br>יכולה להיות משעממת.</h2>
-<p class="lead">וזה בדיוק העניין. שלחו הודעה, ספרו מה אתם בונים, וקבלו ביקורת תשתית חינם.</p>
-<div class="ctas"><a class="btn primary" href="https://wa.me/972547632418">וואטסאפ · 054-763-2418</a><a class="btn ghost" href="#demo">חזרה להדגמה</a></div>
+<section class="final" aria-labelledby="final-h"><div class="wrap">
+  <h2 id="final-h">הפריסה הבאה שלכם<br>יכולה להיות משעממת.</h2>
+  <p class="lead">וזה בדיוק העניין. שלחו הודעה, ספרו מה אתם בונים, וקבלו ביקורת תשתית חינם.</p>
+  <div class="ctas"><a class="btn primary" href="https://wa.me/972547632418">וואטסאפ · <span class="mono">054-763-2418</span></a><a class="btn ghost" href="#demo">חזרה להדגמה</a></div>
 </div></section>
 </main>
-<footer><div class="wrap foot">
-<div><b>ForgeOps</b> · מיכאל פדורובסקי<br>System Administrator / DevOps &amp; Automation<br><span>ההדגמה בעמוד היא סימולציה להמחשה בלבד.</span></div>
-<div><a href="https://muse.ai/s/michael-fedorovsky-it-services-xaxh83a5xq3xaxhs/XLgbxwc9JKVgCbw125n8IpfXABGg7qLVxBjzwE5H1yw">אתר השירותים הראשי</a><br><a href="https://muse.ai/s/magen-cyber-readiness-kr83dxtxmxqxpxbxi/Q67N3DqwNu1KdORQwf-Pbb_M9C_csdEGSI7v0ZFM_V4">מגן — מרכז שליטה IT וסייבר</a><br><a href="https://wa.me/972547632418">054-763-2418 בוואטסאפ</a></div>
+
+<footer><div class="wrap">
+  <div class="foot-top">
+    <div class="foot-id">
+      <b>ForgeOps</b> · מיכאל פדורובסקי
+      <p>System Administrator / DevOps &amp; Automation</p>
+    </div>
+    <a class="foot-wa" href="https://wa.me/972547632418">ייעוץ חינם בוואטסאפ · <span class="mono">054-763-2418</span></a>
+  </div>
+
+  <nav class="portfolio" aria-label="עוד ממיכאל פדורובסקי">
+    <h3>עוד ממיכאל פדורובסקי</h3>
+    <div class="pf-grid">
+      <a class="pf" href="https://muse.ai/s/michael-fedorovsky-it-services-xaxh83a5xq3xaxhs/XLgbxwc9JKVgCbw125n8IpfXABGg7qLVxBjzwE5H1yw">
+        <span class="pf-top"><b>אתר השירותים הראשי</b><span class="ext" aria-hidden="true">↖</span></span>
+        <span>שירותי IT, אוטומציה וסוכן AI לעסקים</span>
+      </a>
+      <a class="pf" href="https://muse.ai/s/magen-cyber-readiness-kr83dxtxmxqxpxbxi/Q67N3DqwNu1KdORQwf-Pbb_M9C_csdEGSI7v0ZFM_V4">
+        <span class="pf-top"><b>מגן</b><span class="ext" aria-hidden="true">↖</span></span>
+        <span>מרכז שליטה IT וסייבר ומבחן מוכנות לעסקים</span>
+      </a>
+      <a class="pf" href="https://muse.ai/s/sentinel-cyber-security-rxy83etxtl8xk1/MdQl69JXZDe8XXCkidDjSueGmu0ktuJEagQ2IZ-DK2A">
+        <span class="pf-top"><b>Sentinel</b><span class="ext" aria-hidden="true">↖</span></span>
+        <span>מרכז אבטחה וסייבר — SOC חי ותרחישי תקיפה</span>
+      </a>
+      <a class="pf" href="https://muse.ai/s/shieldpipe-devsecops-txi83erwxi1xoxx/fT78w9dUuVnpfSG9qh05fCqE0tpH7iSZoJAKsj-YVcM">
+        <span class="pf-top"><b>ShieldPipe</b><span class="ext" aria-hidden="true">↖</span></span>
+        <span>DevSecOps — פייפליין מאובטח עם שערי אבטחה</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="foot-note">
+    <span>ההדגמה בעמוד היא סימולציה להמחשה בלבד.</span>
+    <span>מיכאל פדורובסקי · DevOps, אוטומציה ותשתיות</span>
+  </div>
 </div></footer>
-<a class="wa-float" href="https://wa.me/972547632418">ייעוץ חינם בוואטסאפ</a>
 
 <script>
 var stages=[
@@ -245,30 +614,39 @@ var envs=[
  {name:'production',he:'פרודקשן',health:100,lat:84,up:'99.95%'}
 ];
 var services=[
- ['CI/CD Pipelines','מה־push ועד הלקוח: בנייה, בדיקות, סריקה ופריסה בלי מגע יד.'],
- ['ענן ושרתים','הקמה, הקשחה ותחזוקה של שרתי Windows ו־Linux, בענן או אצלכם.'],
- ['Docker וקונטיינרים','אותה סביבה בדיוק בפיתוח, בבדיקות ובפרודקשן.'],
- ['Infrastructure as Code','התשתית כולה בקוד גרסאות — משוחזרת, מבוקרת ומתועדת.'],
- ['ניטור והתראות','מדדים ולוגים במקום אחד, התראה לפני שהתקלה מגיעה ללקוח.'],
- ['גיבוי והתאוששות','גיבויים אוטומטיים, בדיקות שחזור ותוכנית אסון אמיתית.'],
- ['אוטומציה','PowerShell ו־Python למשימות החוזרות שאוכלות את היום.'],
- ['אופטימיזציית עלויות','מוצאים שרתים רדומים ומשאבים מנופחים — וחותכים את החשבון.']
+ ['CI/CD Pipelines','מה־push ועד הלקוח: בנייה, בדיקות, סריקה ופריסה בלי מגע יד.','<circle cx="5" cy="6" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="12" r="2.4"/><path d="M5 8.4v7.2M5 12h6a3 3 0 0 0 3-3v-.6M11 12h5.6"/>'],
+ ['ענן ושרתים','הקמה, הקשחה ותחזוקה של שרתי Windows ו־Linux, בענן או אצלכם.','<rect x="3.5" y="4" width="17" height="7" rx="2"/><rect x="3.5" y="13" width="17" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h5M11 16.5h5"/>'],
+ ['Docker וקונטיינרים','אותה סביבה בדיוק בפיתוח, בבדיקות ובפרודקשן.','<path d="M12 3.2 20 7.6v8.8L12 20.8 4 16.4V7.6Z"/><path d="M4 7.6l8 4.4 8-4.4M12 12v8.8"/>'],
+ ['Infrastructure as Code','התשתית כולה בקוד גרסאות — משוחזרת, מבוקרת ומתועדת.','<path d="m8.5 7-4.5 5 4.5 5M15.5 7l4.5 5-4.5 5M13.4 4.5l-2.8 15"/>'],
+ ['ניטור והתראות','מדדים ולוגים במקום אחד, התראה לפני שהתקלה מגיעה ללקוח.','<path d="M3 12h4l2.4-6.5 4 12 2.6-5.5H21"/>'],
+ ['גיבוי והתאוששות','גיבויים אוטומטיים, בדיקות שחזור ותוכנית אסון אמיתית.','<path d="M4.5 9.5A8 8 0 1 1 4 14"/><path d="M4 4.8v5h5"/><path d="M12 8.5V12l2.6 1.8"/>'],
+ ['אוטומציה','PowerShell ו־Python למשימות החוזרות שאוכלות את היום.','<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'],
+ ['אופטימיזציית עלויות','מוצאים שרתים רדומים ומשאבים מנופחים — וחותכים את החשבון.','<path d="M4 4v16h16"/><path d="m7 9 4 3 3-1.5 4.5 4.5"/><path d="M18.5 11v4h-4"/>']
 ];
-var icon='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="5" r="2.4"/><circle cx="19" cy="19" r="2.4"/><path d="M7.2 10.8 16.8 6.2M7.2 13.2l9.6 4.6"/></svg>';
-document.getElementById('svcGrid').innerHTML=services.map(function(s){return '<article class="svc">'+icon+'<h3>'+s[0]+'</h3><p>'+s[1]+'</p></article>'}).join('');
+document.getElementById('svcGrid').innerHTML=services.map(function(s,i){
+ return '<article class="svc"><span class="svc-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+s[2]+'</svg></span><div><h3>'+s[0]+'</h3><p>'+s[1]+'</p></div><span class="idx" aria-hidden="true">0'+(i+1)+'</span></article>'
+}).join('');
 
 var pipeEl=document.getElementById('pipeline'),logEl=document.getElementById('log'),feedEl=document.getElementById('feed'),statusEl=document.getElementById('status');
 var patch=1,busy=false,paused=false,speed=1,failNext=false,incident=false;
 function renderStages(states){
- pipeEl.innerHTML=stages.map(function(s,i){var st=states[i]||'';var label=st==='running'?'רץ עכשיו…':st==='done'?'✓ הושלם':st==='failed'?'✕ נעצר כאן':'ממתין';
- return '<div class="stage '+st+'" id="stage-'+i+'"><span class="num">0'+(i+1)+' / '+s.en+'</span><b style="display:block">'+s.he+'</b><div class="st">'+label+'</div><div class="bar"><i></i></div></div>'}).join('');
+ pipeEl.innerHTML=stages.map(function(s,i){var st=states[i]||'';
+  var label=st==='running'?'רץ עכשיו…':st==='done'?'הושלם':st==='failed'?'נעצר כאן':'ממתין';
+  var ic=st==='done'?'✓':st==='failed'?'✕':st==='running'?'<span></span>':'·';
+  return '<li class="stage '+st+'" id="stage-'+i+'"'+(st==='running'?' aria-current="step"':'')+'><div class="top"><span class="num">0'+(i+1)+' / '+s.en+'</span><span class="state-ic" aria-hidden="true">'+ic+'</span></div><b>'+s.he+'</b><div class="st">'+label+'</div><div class="bar" aria-hidden="true"><i></i></div></li>'}).join('');
 }
 function renderEnvs(){
- document.getElementById('envs').innerHTML=envs.map(function(e){return '<div class="env'+(e.health<80?' bad':'')+'"><span class="name">'+e.name+'</span><div class="health">'+e.health+'</div><p>'+e.he+' · ציון בריאות</p><p>זמינות '+e.up+' · '+e.lat+'ms</p></div>'}).join('');
+ var C=2*Math.PI*32;
+ document.getElementById('envs').innerHTML=envs.map(function(e){
+  var bad=e.health<80,off=(C*(1-e.health/100)).toFixed(1);
+  return '<div class="env'+(bad?' bad':'')+'"><div class="env-top"><span class="name">'+e.name+'</span><span class="chip">'+(bad?'תקלה':'תקין')+'</span></div>'
+  +'<div class="env-main"><div class="gauge" role="img" aria-label="ציון בריאות '+e.health+' מתוך 100"><svg width="76" height="76" viewBox="0 0 76 76" fill="none" aria-hidden="true"><circle class="track" cx="38" cy="38" r="32" stroke-width="6"/><circle class="val" cx="38" cy="38" r="32" stroke-width="6" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off+'"/></svg><b>'+e.health+'</b></div>'
+  +'<div class="env-info"><span class="he">'+e.he+'</span><p>ציון בריאות</p></div></div>'
+  +'<div class="env-stats"><span class="stat">up <b>'+e.up+'</b></span><span class="stat"><b>'+e.lat+'</b>ms</span></div></div>'}).join('');
 }
 function now(){return new Date().toLocaleTimeString('he-IL',{hour12:false})}
 function log(msg,color){var d=document.createElement('div');if(color)d.style.color=color;d.textContent='['+now()+'] '+msg;logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight}
-function feed(title,sub){var li=document.createElement('li');li.innerHTML='<time>'+now()+'</time><div><b></b><span></span></div>';li.querySelector('b').textContent=title;li.querySelector('span').textContent=sub;feedEl.prepend(li);while(feedEl.children.length>6)feedEl.lastChild.remove()}
+function feed(title,sub){var li=document.createElement('li');li.innerHTML='<time>'+now()+'</time><b></b><span></span>';li.querySelector('b').textContent=title;li.querySelector('span').textContent=sub;feedEl.prepend(li);while(feedEl.children.length>6)feedEl.lastChild.remove()}
 function wait(ms){return new Promise(function(r){(function tick(left){if(left<=0)return r();setTimeout(function(){tick(paused?left:left-100)},100/speed)})(ms)})}
 function setStatus(t,c){statusEl.textContent=t;statusEl.style.color=c||''}
 
@@ -276,7 +654,7 @@ async function deploy(){
  if(busy)return;busy=true;document.getElementById('deployBtn').disabled=true;
  var states=['','','','',''];renderStages(states);
  var target='v2.4.'+(patch+1);setStatus('פורס את '+target+' — כל שלב חייב לעבור לפני הבא.');
- log('pipeline started → '+target,'#2ee6c8');
+ log('pipeline started → '+target,'#35e6c6');
  for(var i=0;i<stages.length;i++){
    states[i]='running';renderStages(states);
    var bar=pipeEl.children[i].querySelector('.bar i');
@@ -284,37 +662,37 @@ async function deploy(){
    stages[i].logs.forEach(function(l){log(stages[i].en.toLowerCase()+' · '+l)});
    if(failNext&&i===2){
      states[i]='failed';renderStages(states);failNext=false;
-     log('TEST FAILED · checkout.spec — deploy blocked','#ff6b6b');
+     log('TEST FAILED · checkout.spec — deploy blocked','#ff7d74');
      feed('הפריסה נחסמה בזמן','בדיקה נכשלה ב־staging. הפרודקשן לא נגע.');
-     setStatus('הבדיקות עצרו גרסה שבורה לפני הפרודקשן. ככה זה אמור לעבוד.','#ffb454');
+     setStatus('הבדיקות עצרו גרסה שבורה לפני הפרודקשן. ככה זה אמור לעבוד.','#ffb65c');
      busy=false;document.getElementById('deployBtn').disabled=false;return;
    }
    states[i]='done';renderStages(states);
  }
  patch++;document.getElementById('version').textContent='v2.4.'+patch;
  envs[2].health=100;envs[2].lat=78+Math.round(Math.random()*14);incident=false;renderEnvs();
- log('deployed v2.4.'+patch+' · 200 OK · zero downtime','#4ade80');
+ log('deployed v2.4.'+patch+' · 200 OK · zero downtime','#57df8d');
  feed('v2.4.'+patch+' באוויר','פריסה מלאה בלי השבתה, בדיקת בריאות עברה.');
  setStatus('v2.4.'+patch+' באוויר. אף לקוח לא שם לב — וזו המחמאה.');
  busy=false;document.getElementById('deployBtn').disabled=false;
 }
 document.getElementById('deployBtn').onclick=deploy;
 document.getElementById('failBtn').onclick=async function(){
- if(busy){failNext=true;log('fault injected into running pipeline','#ffb454');setStatus('תקלה הוזרקה ל־pipeline הרץ — צפו בשלב הבדיקות.','#ffb454');return}
+ if(busy){failNext=true;log('fault injected into running pipeline','#ffb65c');setStatus('תקלה הוזרקה ל־pipeline הרץ — צפו בשלב הבדיקות.','#ffb65c');return}
  incident=true;envs[2].health=62;envs[2].lat=940;renderEnvs();
- log('ALERT · production latency 940ms · error rate rising','#ff6b6b');
+ log('ALERT · production latency 940ms · error rate rising','#ff7d74');
  feed('התראת פרודקשן','זמן תגובה חריג זוהה אוטומטית. מומלץ rollback.');
- setStatus('תקלה בפרודקשן זוהתה. לחצו Rollback — או תנו למערכת לעשות זאת.','#ff6b6b');
+ setStatus('תקלה בפרודקשן זוהתה. לחצו Rollback — או תנו למערכת לעשות זאת.','#ff7d74');
  await wait(2600);
  if(incident)rollback(true);
 };
 async function rollback(auto){
  if(busy)return;busy=true;incident=false;
- log((auto?'auto-rollback':'rollback')+' → last stable release','#ffb454');
- setStatus(auto?'המערכת חוזרת לבד לגרסה היציבה…':'חוזר לגרסה היציבה…','#ffb454');
+ log((auto?'auto-rollback':'rollback')+' → last stable release','#ffb65c');
+ setStatus(auto?'המערכת חוזרת לבד לגרסה היציבה…':'חוזר לגרסה היציבה…','#ffb65c');
  await wait(1200);
  envs[2].health=100;envs[2].lat=82;renderEnvs();renderStages(['done','done','done','done','done']);
- log('stable release restored · health 100 · 82ms','#4ade80');
+ log('stable release restored · health 100 · 82ms','#57df8d');
  feed(auto?'Rollback אוטומטי הושלם':'Rollback הושלם','הפרודקשן חזר לגרסה היציבה, הנתונים שלמים.');
  setStatus('חזרנו ליציבות. התקלה מתועדת, הלקוחות ממשיכים לעבוד.');
  busy=false;
@@ -324,7 +702,7 @@ document.getElementById('pauseBtn').onclick=function(){paused=!paused;this.textC
 document.getElementById('speedBtn').onclick=function(){speed=speed===1?2:speed===2?4:1;this.textContent='מהירות ×'+speed};
 
 renderStages(['done','done','done','done','done']);renderEnvs();
-log('forgeops console ready · 3 environments healthy','#2ee6c8');
+log('forgeops console ready · 3 environments healthy','#35e6c6');
 log('last deploy v2.4.1 · 200 OK · 84ms');
 log('backup verified · restore test passed');
 feed('גיבוי לילי אומת','שחזור ניסיוני עבר בהצלחה.');
@@ -333,6 +711,21 @@ feed('ניטור פעיל','שרתים, מסדי נתונים וזמני תגו�
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
  setInterval(function(){if(paused||incident)return;envs.forEach(function(e,i){e.lat=Math.max(35,e.lat+Math.round(Math.random()*10-5))});renderEnvs()},4000);
 }
+
+/* active section in sticky nav */
+(function(){
+ var links={};document.querySelectorAll('[data-nav]').forEach(function(a){links[a.getAttribute('data-nav')]=a});
+ if(!('IntersectionObserver' in window))return;
+ var io=new IntersectionObserver(function(entries){
+   entries.forEach(function(en){
+     if(en.isIntersecting){
+       Object.keys(links).forEach(function(k){links[k].removeAttribute('aria-current')});
+       if(links[en.target.id])links[en.target.id].setAttribute('aria-current','true');
+     }
+   });
+ },{rootMargin:'-30% 0px -60% 0px'});
+ ['demo','services','pricing','faq'].forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el)});
+})();
 </script>
 </body>
 </html>
